@@ -1,0 +1,24 @@
+{
+  "name": "the-daily-crust-bakery",
+  "version": "2.0.0",
+  "description": "Full-stack Artisan Bakery & Specialty Cafe web application with Node.js + SQLite REST API, live order tracking, reviews, and staff admin dashboard.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "keywords": [
+    "bakery",
+    "fullstack",
+    "nodejs",
+    "sqlite",
+    "apnoai",
+    "rest-api"
+  ],
+  "author": "Dnyaneshwari Badhe",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

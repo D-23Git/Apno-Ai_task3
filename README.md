@@ -1,133 +1,92 @@
-# 🥖 The Daily Crust — Artisan Sourdough Bakery & Specialty Cafe
+# 🥖 The Daily Crust — Full-Stack Artisan Bakery & Specialty Cafe
 
-> **ApnoAI Web Development Internship — Task 3: Project First Client**  
-> Real-world commercial website developed for a business client, designed mobile-first with interactive JavaScript features for the +10 XP Showcase Wall Bonus.
+> **ApnoAI Web Development Internship — Task 3: Project First Client (Full-Stack Edition)**  
+> A real, production-ready commercial web application built for an artisan bakery & specialty cafe, featuring a **Node.js + SQLite REST API backend**, **live order tracking**, **interactive pre-order cart**, **live customer reviews**, and a **Staff Admin Dashboard**.
 
 ---
 
 ## 🔗 Quick Links
 
 * 🌐 **Live Website URL:** [https://apnoaitask3.vercel.app/](https://apnoaitask3.vercel.app/)
+* 🛠️ **Staff Admin Dashboard:** `/admin` (or `http://localhost:3000/admin`, Demo PIN: `bakery2026`)
 * 💻 **GitHub Repository:** [https://github.com/D-23Git/Apno-Ai_Task3](https://github.com/D-23Git/Apno-Ai_Task3)
 * 👩‍💻 **Student Developer:** **Dnyaneshwari Badhe** (ApnoAI Web Development Intern)
 
 ---
 
-## 📋 ApnoAI Task 3 Submission Summary
+## 🏗️ Full-Stack Architecture
 
-| Requirement | Details | Status |
-| :--- | :--- | :---: |
-| **Live Website Link** | [https://apnoaitask3.vercel.app/](https://apnoaitask3.vercel.app/) | ✅ Live |
-| **GitHub Repository** | [https://github.com/D-23Git/Apno-Ai_Task3](https://github.com/D-23Git/Apno-Ai_Task3) | ✅ Public |
-| **Chosen Business** | **The Daily Crust** (Artisan Sourdough Bakery & Cafe, Pune) | ✅ Real Business |
-| **Page Structure** | Sticky Navbar, Hero Section, 5 Custom Sections, Professional Footer | ✅ Complete |
-| **Mobile-First Design** | Fully responsive layout (360px mobile to desktop 4K) with drawer menu | ✅ 2026 Standard |
-| **Bonus JS Features** | Dark Mode, Category Filter, Pre-Order Form, WhatsApp Bridge | ✅ +10 XP Bonus |
-| **AI Disclosure** | Used ChatGPT & Claude for copy drafting, menu curation & color harmony | ✅ Documented |
-
----
-
-## 🏢 Client Brief & Business Profile
-
-* **Business Name:** The Daily Crust — Artisan Sourdough Bakery & Specialty Cafe
-* **Location:** 14 Ferguson College Road, Shivajinagar, Pune, Maharashtra 411005
-* **Contact:** +91 98230 45678 | Direct WhatsApp integration
-* **Operating Hours:** Tuesday – Sunday (7:30 AM – 9:30 PM) | Closed Mondays
-* **Brand Concept:** Slow-fermented artisanal breads (36-hr cold fermentation), French viennoiserie, and ethically sourced single-origin coffee without preservatives or chemical improvers.
-
----
-
-## 🌟 Complete Website Structure
-
-1. **Sticky Glassmorphism Navbar:**
-   * Bakery logo & brand typography.
-   * Navigation links (*Our Story*, *Bakery Menu*, *Our Standards*, *Reviews*, *Visit & Contact*).
-   * **Theme Switcher (🌙/☀️):** Instant dark/light mode toggle with `localStorage` memory.
-   * Mobile hamburger drawer navigation.
-   * Quick CTA button (*Reserve / Order*).
-
-2. **High-Impact Hero Section:**
-   * Eyebrow badge (*✨ Naturally Leavened · Baked Fresh Daily*).
-   * Punchy headline and warm bakery storytelling.
-   * Trust metrics: **4.9★ Google Rating**, **36-Hr Fermentation**, **100% Preservative-Free**.
-   * Dual CTAs (*Browse Today's Bakes* & *Pre-Order Loaves*).
-   * Hero image with floating morning batch badge (*Hot out of the oven at 7:30 AM*).
-
-3. **About Section (Ancient Leaven Philosophy):**
-   * Highlighting 7+ years of natural sourdough heritage.
-   * 4 Value Pillars: Stoneground Organic Flour, French Normandy Butter, Single-Origin Espresso, Zero Preservatives.
-
-4. **Interactive Bakery Menu (JavaScript Filter Feature):**
-   * Filter tabs: **All Items**, **Sourdough Breads**, **Viennoiserie & Pastries**, **Specialty Coffee**.
-   * Product cards with prices in ₹, weights, ingredients, and tags (*Bestseller*, *Signature*, *Chef's Pick*).
-   * **"Add to Order" Helper:** Auto-populates the booking form and smoothly scrolls to it.
-
-5. **Our Standards & Promises:**
-   * 4 Commitment cards: Oven-Hot at 7:30 AM, 100% Organic Grains, Zero Food Waste, Direct Trade Coffee.
-
-6. **Customer Reviews / Social Proof:**
-   * 3 Authentic customer testimonials with 5-star ratings, avatars, reviewer roles, and local Pune context.
-
-7. **Interactive Booking / Pre-Order Form:**
-   * Interactive fields for Name, Phone, Date picker, Reservation type dropdown, and Special notes.
-   * Instant client-side validation and animated feedback confirmation.
-   * **Direct WhatsApp Bridge:** Sends pre-filled order details straight to WhatsApp.
-
-8. **Floating WhatsApp Chat:**
-   * Fixed button at bottom-right with pre-filled greeting message.
-
-9. **Footer:**
-   * Timings, address, social links, copyright, and verified student attribution line:  
-     `Crafted with care by Dnyaneshwari Badhe · ApnoAI Web Development Intern · apnoai.com`
-
----
-
-## ⚡ JavaScript Interactivity Highlights (+10 XP Bonus)
-
-* **Feature 1: Dark Mode Toggle** — Smooth theme transitions with preference remembered in browser `localStorage`.
-* **Feature 2: Dynamic Category Filter** — Filter menu items instantly without page reloads.
-* **Feature 3: Interactive Pre-Order Form** — Real-time validation, date restriction, and instant feedback.
-* **Feature 4: Quick Order Populator** — Auto-fills customer item selection directly into the order notes.
-* **Feature 5: Mobile Navigation Drawer** — Responsive hamburger menu with auto-close on link click.
-
----
-
-## 🛠️ Technology Stack
-
-* **HTML5:** Semantic architecture (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<footer>`)
-* **CSS3:** Modern CSS Custom Properties (`:root`), Flexbox, CSS Grid, media queries, glassmorphism
-* **JavaScript (ES6+):** Pure vanilla JavaScript (zero external bloated dependencies)
-* **Hosting & Deployment:** Live on [Vercel](https://apnoaitask3.vercel.app/)
-
----
-
-## 📝 Copy-Paste for ApnoAI Submission Portal
-
-When submitting on your ApnoAI Dashboard:
-
-### 1. Live Website URL Box:
 ```text
-https://apnoaitask3.vercel.app/
+Task3/
+├── index.html          # Storefront UI (Menu, Cart Bag, Order Form, Live Tracker, Reviews, Dark Mode)
+├── admin.html          # Staff Admin Dashboard (Orders Queue, Status Updates, Menu & Stock Manager)
+├── server.js           # Node.js HTTP & static server + API router (localhost:3000)
+├── package.json        # Zero-dependency Node.js project scripts (start, dev, test)
+├── vercel.json         # Vercel routing for /api/* serverless backend & /admin
+├── api/
+│   └── index.js        # Vercel Serverless Function entrypoint
+├── backend/
+│   ├── db.js           # Built-in SQLite database (node:sqlite) with JSON fallback
+│   ├── router.js       # REST API endpoints & validation
+│   ├── auth.js         # HMAC-SHA256 signed staff authentication tokens
+│   └── seed.js         # Initial bakery menu & customer reviews seed data
+├── data/               # Auto-created local SQLite database (bakery.db)
+└── tests/
+    └── api.test.js     # Automated end-to-end REST API test suite
 ```
 
-### 2. Notes Box:
-```text
-GitHub Repo: https://github.com/D-23Git/Apno-Ai_Task3
-Student Name: Dnyaneshwari Badhe
-Business Selected: The Daily Crust — Artisan Sourdough Bakery & Specialty Cafe (Pune, MH)
+---
 
-Features Added (+10 XP Bonus):
-- Dark Mode Toggle with localStorage persistence
-- Dynamic Category Filtering for Bakery Menu (Breads, Viennoiserie, Specialty Coffee)
-- Interactive Pre-Order & Table Reservation Form with instant feedback & WhatsApp direct bridge
-- Fully responsive mobile-first UI with hamburger drawer navigation
-- Sticky navbar with blur & floating WhatsApp quick-inquiry button
-```
+## ⚡ Backend REST API Endpoints
 
-### 3. AI Usage Box:
-```text
-Used ChatGPT and Claude for authentic client copywriting, artisanal bakery menu curation, and accessible modern color palette.
-```
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public | Server health, database engine (`sqlite`/`json`), and live stats |
+| `GET` | `/api/menu` | Public | Fetch menu items (supports `?category=` and `?search=`) |
+| `POST` | `/api/menu` | Staff | Add a new bakery/cafe item to the live menu |
+| `PATCH` | `/api/menu/:id` | Staff | Toggle `In Stock` / `Sold Out` or update price |
+| `DELETE` | `/api/menu/:id` | Staff | Remove a menu item |
+| `POST` | `/api/orders` | Public | Place a pre-order or table reservation, calculates total, returns `TDC-XXXX` code |
+| `GET` | `/api/orders/track` | Public | Live order status lookup by `?code=TDC-XXXX` or `?phone=` |
+| `GET` | `/api/orders` | Staff | List all customer orders & live revenue stats |
+| `PATCH` | `/api/orders/:id` | Staff | Update order pipeline status (`Pending` → `Confirmed` → `Baking` → `Ready` → `Completed`) |
+| `DELETE` | `/api/orders/:id` | Staff | Delete an order record |
+| `GET` | `/api/reviews` | Public | Fetch all verified customer reviews and live average rating |
+| `POST` | `/api/reviews` | Public | Submit a new customer review (persisted to database) |
+| `POST` | `/api/newsletter` | Public | Subscribe to morning fresh-bake alerts |
+| `POST` | `/api/admin/login` | Public | Authenticate staff PIN and issue signed Bearer token |
+
+---
+
+## 💻 How to Run Locally
+
+No `npm install` required (uses built-in Node.js modules + native `node:sqlite`):
+
+1. **Start the full-stack server:**
+   ```bash
+   npm start
+   ```
+   *(or `node server.js`)*
+
+2. **Open in your browser:**
+   * **Customer Storefront:** `http://localhost:3000/`
+   * **Staff Admin Dashboard:** `http://localhost:3000/admin` (PIN: `bakery2026`)
+
+3. **Run automated backend tests:**
+   ```bash
+   npm test
+   ```
+
+---
+
+## 🌟 Key Full-Stack Features
+
+1. **Live Menu & Search:** Menu items load from the SQLite database with real-time category filtering, search, and live `In Stock` / `Sold Out` badges controlled by staff.
+2. **Interactive Pre-Order Cart Bag:** Add items, adjust `+` / `-` quantities, view live subtotal in ₹, and persist cart in `localStorage`.
+3. **Real Order Persistence & Tracking Code:** Submitting the order saves it in SQLite, computes server-side totals, and issues a unique `TDC-XXXX` code. Customers can track their order progress (`Pending` → `Confirmed` → `Baking` → `Ready` → `Completed`) in real time.
+4. **Live Customer Reviews:** Customers can publish new reviews directly on the site; ratings & counts update immediately.
+5. **Staff Admin Dashboard (`/admin`):** PIN-protected portal for bakery staff to view live revenue/order metrics, advance order statuses, and manage daily menu stock.
+6. **Dark Mode & Mobile-First UI:** Accessible dark/light theme with `localStorage` persistence and responsive mobile drawer navigation.
 
 ---
 

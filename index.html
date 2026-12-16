@@ -1000,6 +1000,334 @@
       border-color: #059669;
     }
 
+    .form-status.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    [data-theme="dark"] .form-status.error {
+      background: #450a0a;
+      color: #fecaca;
+      border-color: #b91c1c;
+    }
+
+    /* Full-Stack Additions: Cart Pill, Menu Search, Bag Summary, Modals, Tracker, Review Form */
+    .cart-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .cart-pill:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .cart-count-badge {
+      background: var(--brand);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .menu-controls .filter-wrapper {
+      margin-bottom: 0;
+    }
+
+    .menu-search-box {
+      width: 100%;
+      max-width: 380px;
+      position: relative;
+    }
+
+    .menu-search-input {
+      width: 100%;
+      padding: 10px 16px 10px 38px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .menu-search-input:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.14);
+    }
+
+    .menu-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .stock-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 8px;
+    }
+
+    .stock-pill.in {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .stock-pill.out {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    [data-theme="dark"] .stock-pill.in {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    [data-theme="dark"] .stock-pill.out {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
+    .cart-bag-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .cart-bag-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .cart-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-top: 1px dashed var(--border);
+      font-size: 0.85rem;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .cart-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      margin-top: 6px;
+      border-top: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--brand);
+    }
+
+    /* Review Composer */
+    .review-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .review-composer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 30px;
+      box-shadow: var(--card-shadow);
+      display: none;
+    }
+
+    .review-composer.open {
+      display: block;
+    }
+
+    /* Order Tracker Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .tracker-steps {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 16px 0;
+    }
+
+    .tracker-step {
+      flex: 1;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .tracker-step.done {
+      background: var(--brand-light);
+      color: var(--brand);
+      border-color: var(--brand);
+    }
+
+    .tracker-step.current {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 1300;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .newsletter-inline {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .newsletter-inline input {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #3f3a36;
+      background: #1f1b18;
+      color: #fafaf9;
+      font-size: 0.85rem;
+    }
+
     /* -------------------------------------------------------------------------
        11. FLOATING WHATSAPP BUTTON
        ------------------------------------------------------------------------- */
@@ -1194,17 +1522,22 @@
       <ul class="nav-menu" id="navMenu">
         <li><a href="#about" class="nav-link">Our Story</a></li>
         <li><a href="#menu" class="nav-link">Bakery Menu</a></li>
-        <li><a href="#promises" class="nav-link">Our Standards</a></li>
         <li><a href="#reviews" class="nav-link">Reviews</a></li>
-        <li><a href="#contact" class="nav-link">Visit & Contact</a></li>
+        <li><a href="#contact" class="nav-link">Visit & Order</a></li>
+        <li><a href="#" class="nav-link" id="navTrackBtn">Track Order</a></li>
       </ul>
 
-      <!-- Action Items: Theme Toggle & Order Button -->
+      <!-- Action Items: Theme Toggle, Cart Badge & Order Button -->
       <div class="nav-actions">
         <!-- Bonus JS Feature 1: Dark Mode Toggle -->
         <button class="theme-toggle" id="themeToggle" aria-label="Toggle Dark/Light Mode"
           title="Toggle Dark/Light Theme">
           <span id="themeIcon">🌙</span>
+        </button>
+
+        <button class="cart-pill" id="navCartBtn" type="button" title="View Pre-Order Bag">
+          <span>🛒</span>
+          <span class="cart-count-badge" id="cartCountBadge">0</span>
         </button>
 
         <a href="#contact" class="btn btn-primary btn-small">Reserve / Order</a>
@@ -1342,16 +1675,24 @@
           <p>Discover our signature sourdough breads, flaky viennoiserie, and specialty brews.</p>
         </div>
 
-        <!-- Bonus JS Feature 2: Category Filter Tabs -->
-        <div class="filter-wrapper">
-          <button class="filter-btn active" data-category="all">All Items</button>
-          <button class="filter-btn" data-category="breads">Sourdough Breads</button>
-          <button class="filter-btn" data-category="pastries">Viennoiserie & Pastries</button>
-          <button class="filter-btn" data-category="beverages">Specialty Coffee</button>
+        <!-- Bonus JS Feature 2: Category Filter Tabs + Search -->
+        <div class="menu-controls">
+          <div class="filter-wrapper">
+            <button class="filter-btn active" data-category="all">All Items</button>
+            <button class="filter-btn" data-category="breads">Sourdough Breads</button>
+            <button class="filter-btn" data-category="pastries">Viennoiserie & Pastries</button>
+            <button class="filter-btn" data-category="beverages">Specialty Coffee</button>
+          </div>
+          <div class="menu-search-box">
+            <span class="menu-search-icon">🔍</span>
+            <input type="search" id="menuSearchInput" class="menu-search-input"
+              placeholder="Search sourdough, croissant, coffee..." aria-label="Search bakery menu" />
+          </div>
         </div>
 
-        <!-- Menu Cards Grid -->
+        <!-- Menu Cards Grid (Dynamically hydrated from /api/menu) -->
         <div class="menu-grid" id="menuGrid">
+          <!-- Initial cards replaced dynamically when /api/menu responds -->
           <!-- Card 1 -->
           <article class="menu-card" data-category="breads">
             <div class="card-img-wrap">
@@ -1516,13 +1857,57 @@
          ========================================================================= -->
     <section class="reviews-section" id="reviews">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header" style="margin-bottom: 24px;">
           <span class="badge">Community Love</span>
           <h2>What Our Regulars Say</h2>
-          <p>Real words from sourdough lovers who visit us every week.</p>
+          <p id="reviewsSummaryText">Real words from sourdough lovers who visit us every week.</p>
         </div>
 
-        <div class="reviews-grid">
+        <div class="review-toolbar">
+          <span style="font-size: 0.9rem; color: var(--muted); font-weight: 600;">
+            Verified bakery feedback stored in our live database
+          </span>
+          <button type="button" class="btn btn-outline btn-small" id="toggleReviewFormBtn">
+            ✍️ Write a Review
+          </button>
+        </div>
+
+        <div class="review-composer" id="reviewComposer">
+          <h3 style="margin-bottom: 6px; font-size: 1.15rem;">Share Your Experience</h3>
+          <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 16px;">
+            Loved our sourdough or coffee? Leave a review and see it live immediately.
+          </p>
+          <form id="reviewForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="revName">Your Name *</label>
+                <input type="text" id="revName" class="form-control" placeholder="e.g. Sneha Patil" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="revRole">About You (Optional)</label>
+                <input type="text" id="revRole" class="form-control" placeholder="e.g. Coffee Lover, Pune" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="revRating">Rating *</label>
+              <select id="revRating" class="form-control" required>
+                <option value="5">★★★★★ — 5/5 (Loved it!)</option>
+                <option value="4">★★★★☆ — 4/5 (Great)</option>
+                <option value="3">★★★☆☆ — 3/5 (Good)</option>
+                <option value="2">★★☆☆☆ — 2/5 (Okay)</option>
+                <option value="1">★☆☆☆☆ — 1/5 (Needs improvement)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="revComment">Your Review *</label>
+              <textarea id="revComment" class="form-control" placeholder="Tell us what you tried..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-small" id="revSubmitBtn">Publish Review</button>
+            <div id="revStatus" class="form-status"></div>
+          </form>
+        </div>
+
+        <div class="reviews-grid" id="reviewsGrid">
           <div class="review-card">
             <div>
               <div class="stars">★★★★★</div>
@@ -1621,10 +2006,31 @@
           </div>
         </div>
 
-        <!-- Interactive Form with Instant JS Validation & Toast -->
+        <!-- Interactive Form with Live Backend Order Persistence -->
         <div class="form-box">
-          <h3>Pre-Order & Table Reservation</h3>
-          <p>Fill out the details below. Our barista team confirms via WhatsApp within 15 minutes.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+            <h3 style="margin-bottom:0;">Pre-Order & Table Reservation</h3>
+            <button type="button" class="btn btn-outline btn-small" id="openTrackerFromForm" style="padding:6px 12px;font-size:0.78rem;">
+              🔍 Track Existing Order
+            </button>
+          </div>
+          <p>Orders are saved directly to our bakery system and receive a live tracking code.</p>
+
+          <!-- Live Pre-Order Cart Summary -->
+          <div class="cart-bag-box" id="cartBagBox">
+            <div class="cart-bag-header">
+              <span>🧺 Your Pre-Order Bag</span>
+              <button type="button" id="clearCartBtn"
+                style="background:none;border:none;color:var(--muted);font-size:0.78rem;cursor:pointer;font-weight:600;display:none;">
+                Clear All
+              </button>
+            </div>
+            <div id="cartItemsContainer">
+              <div style="font-size:0.83rem;color:var(--muted);">
+                No items added yet. Click <b>Add to Order</b> on any menu card above, or submit a table reservation below.
+              </div>
+            </div>
+          </div>
 
           <form id="bookingForm" onsubmit="handleFormSubmit(event)">
             <div class="form-row">
@@ -1655,13 +2061,18 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="specialNotes">Items / Special Requests</label>
-              <textarea id="specialNotes" class="form-control"
-                placeholder="e.g. 1x Country Boule sliced, 2x Almond Croissants..."></textarea>
+              <label class="form-label" for="custEmail">Email for Receipt (Optional)</label>
+              <input type="email" id="custEmail" class="form-control" placeholder="e.g. rahul@example.com" />
             </div>
 
-            <button type="submit" class="btn btn-primary" style="width: 100%;">
-              <span>Confirm & Send Inquiry</span>
+            <div class="form-group">
+              <label class="form-label" for="specialNotes">Items / Special Requests</label>
+              <textarea id="specialNotes" class="form-control"
+                placeholder="e.g. Slice the sourdough loaf, extra butter packets..."></textarea>
+            </div>
+
+            <button type="submit" id="orderSubmitBtn" class="btn btn-primary" style="width: 100%;">
+              <span>Confirm & Place Order</span>
             </button>
 
             <!-- Dynamic Notification Status -->
@@ -1700,6 +2111,11 @@
             An artisanal neighbourhood sourdough bakery and specialty espresso bar committed to honest baking, local
             grain farmers, and wholesome community connection.
           </p>
+          <form class="newsletter-inline" id="newsletterForm">
+            <input type="email" id="newsletterEmail" placeholder="Email for fresh-bake alerts..." required />
+            <button type="submit" class="btn btn-primary btn-small">Subscribe</button>
+          </form>
+          <div id="newsletterMsg" style="font-size:0.8rem;margin-top:6px;color:#fdba74;"></div>
         </div>
 
         <div class="footer-col">
@@ -1707,9 +2123,9 @@
           <ul class="footer-links">
             <li><a href="#about">Our Story & Heritage</a></li>
             <li><a href="#menu">Daily Bread & Pastry Menu</a></li>
-            <li><a href="#promises">Quality Standards</a></li>
             <li><a href="#reviews">Customer Testimonials</a></li>
             <li><a href="#contact">Pre-Orders & Reservations</a></li>
+            <li><a href="/admin">Staff Admin Dashboard →</a></li>
           </ul>
         </div>
 
@@ -1737,9 +2153,63 @@
   </footer>
 
   <!-- =========================================================================
-       JAVASCRIPT CODE (Interactivity, Filters, Dark Mode & Form Validation)
+       LIVE ORDER TRACKER MODAL & TOAST
+       ========================================================================= -->
+  <div class="modal-backdrop" id="trackerModal" role="dialog" aria-modal="true" aria-labelledby="trackerModalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="closeTrackerBtn" aria-label="Close Order Tracker">✕</button>
+      <span class="badge" style="margin-bottom: 10px;">Live Order Status</span>
+      <h3 id="trackerModalTitle" style="font-size:1.4rem;margin-bottom:6px;">Track Your Bakery Order</h3>
+      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:16px;">
+        Enter your Order Code (e.g. <b>TDC-1234</b>) or registered phone number.
+      </p>
+      <form id="trackerForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+        <input type="text" id="trackerQueryInput" class="form-control" style="flex:1;min-width:200px;"
+          placeholder="Order Code (TDC-...) or Phone Number" required />
+        <button type="submit" class="btn btn-primary btn-small">Check Status</button>
+      </form>
+      <div id="trackerResult"></div>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <!-- =========================================================================
+       JAVASCRIPT CODE (Full-Stack API Integration, Cart, Tracker & Dark Mode)
        ========================================================================= -->
   <script>
+    const FALLBACK_MENU = [
+      { id: 1, name: 'Classic Country Boule', category: 'breads', price: 280, unit_info: 'Weight: ~750g', tag: 'Bestseller', description: '36-hour cold fermented sourdough loaf with a blistered crust and open, chewy interior. 100% natural.', image_url: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80', in_stock: 1 },
+      { id: 2, name: 'Pure Butter Croissant', category: 'pastries', price: 160, unit_info: 'Fresh daily at 7:30 AM', tag: 'Signature', description: '27 honeycombed layers of laminated pastry prepared with French Normandy butter. Crisp, airy, and rich.', image_url: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80', in_stock: 1 },
+      { id: 3, name: 'Rosemary Olive Focaccia', category: 'breads', price: 240, unit_info: 'Olive Oil: Cold-pressed', tag: "Chef's Pick", description: 'Extra virgin olive oil dough dimpled by hand and topped with Kalamata olives, sea salt flakes, and fresh rosemary.', image_url: 'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=800&q=80', in_stock: 1 },
+      { id: 4, name: '70% Dark Chocolate Tart', category: 'pastries', price: 220, unit_info: 'Gluten-conscious option', tag: 'Sweet Treat', description: 'Single-origin Belgian dark chocolate ganache encased in a crisp almond shortcrust with sea salt crystals.', image_url: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80', in_stock: 1 },
+      { id: 5, name: 'Velvet Flat White', category: 'beverages', price: 190, unit_info: 'Oat / Almond Milk +₹40', tag: 'Hot Brew', description: 'Double ristretto shot of our Chikmagalur medium roast paired with silky steamed micro-foam milk.', image_url: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80', in_stock: 1 },
+      { id: 6, name: '18-Hr Citrus Cold Brew', category: 'beverages', price: 210, unit_info: 'Low acidity, high energy', tag: 'Cold Brew', description: 'Steeped slow for 18 hours in filtered cold water. Finished with a twist of fresh Valencia orange peel.', image_url: 'https://images.unsplash.com/photo-1517256064527-09c73fc73e38?auto=format&fit=crop&w=800&q=80', in_stock: 1 }
+    ];
+
+    let menuCatalog = [...FALLBACK_MENU];
+    let activeCategory = 'all';
+    let searchTerm = '';
+    let cart = JSON.parse(localStorage.getItem('tdc_cart') || '[]');
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
     // -------------------------------------------------------------------------
     // 1. DARK MODE TOGGLE (LocalStorage Persistence)
     // -------------------------------------------------------------------------
@@ -1747,7 +2217,6 @@
     const themeIcon = document.getElementById('themeIcon');
     const htmlElement = document.documentElement;
 
-    // Check saved theme or system preference
     const savedTheme = localStorage.getItem('theme');
     const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
@@ -1762,91 +2231,198 @@
     themeToggleBtn.addEventListener('click', () => {
       const currentTheme = htmlElement.getAttribute('data-theme');
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-
       htmlElement.setAttribute('data-theme', newTheme);
       localStorage.setItem('theme', newTheme);
       themeIcon.textContent = newTheme === 'dark' ? '☀️' : '🌙';
     });
 
     // -------------------------------------------------------------------------
-    // 2. MOBILE HAMBURGER MENU TOGGLE
+    // 2. MOBILE HAMBURGER MENU & STICKY NAVBAR
     // -------------------------------------------------------------------------
     const mobileBtn = document.getElementById('mobileMenuBtn');
     const navMenu = document.getElementById('navMenu');
 
-    mobileBtn.addEventListener('click', () => {
-      navMenu.classList.toggle('open');
+    mobileBtn.addEventListener('click', () => navMenu.classList.toggle('open'));
+    document.querySelectorAll('.nav-link').forEach((link) => {
+      link.addEventListener('click', () => navMenu.classList.remove('open'));
     });
 
-    // Close menu when clicking any nav link
-    document.querySelectorAll('.nav-link').forEach(link => {
-      link.addEventListener('click', () => {
-        navMenu.classList.remove('open');
-      });
-    });
-
-    // -------------------------------------------------------------------------
-    // 3. STICKY NAVBAR SHADOW ON SCROLL
-    // -------------------------------------------------------------------------
     const navbar = document.getElementById('navbar');
     window.addEventListener('scroll', () => {
-      if (window.scrollY > 20) {
-        navbar.classList.add('scrolled');
-      } else {
-        navbar.classList.remove('scrolled');
-      }
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
     });
 
     // -------------------------------------------------------------------------
-    // 4. CATEGORY MENU FILTER (JavaScript Feature)
+    // 3. LIVE MENU HYDRATION, FILTER & SEARCH
     // -------------------------------------------------------------------------
-    const filterButtons = document.querySelectorAll('.filter-btn');
-    const menuCards = document.querySelectorAll('.menu-card');
+    function renderMenu() {
+      const grid = document.getElementById('menuGrid');
+      const filtered = menuCatalog.filter((item) => {
+        const matchCat = activeCategory === 'all' || item.category === activeCategory;
+        const q = searchTerm.trim().toLowerCase();
+        const matchSearch =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q) ||
+          (item.tag || '').toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
 
-    filterButtons.forEach(button => {
-      button.addEventListener('click', () => {
-        // Toggle active button state
-        filterButtons.forEach(btn => btn.classList.remove('active'));
-        button.classList.add('active');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--muted);">No items matched your search. Try another category!</div>`;
+        return;
+      }
 
-        const selectedCategory = button.getAttribute('data-category');
+      grid.innerHTML = filtered
+        .map((item) => {
+          const inStock = Boolean(item.in_stock);
+          return `
+            <article class="menu-card" data-category="${escapeHtml(item.category)}">
+              <div class="card-img-wrap">
+                <img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}" loading="lazy" />
+                <span class="card-tag">${escapeHtml(item.tag || 'Fresh')}</span>
+              </div>
+              <div class="card-body">
+                <div>
+                  <span class="stock-pill ${inStock ? 'in' : 'out'}">
+                    ${inStock ? '● In Stock Today' : '○ Sold Out Today'}
+                  </span>
+                </div>
+                <div class="card-header">
+                  <h3 class="card-title">${escapeHtml(item.name)}</h3>
+                  <span class="card-price">₹${Number(item.price)}</span>
+                </div>
+                <p class="card-desc">${escapeHtml(item.description)}</p>
+                <div class="card-footer">
+                  <span style="font-size: 0.8rem; color: var(--muted);">${escapeHtml(item.unit_info || '')}</span>
+                  <button class="btn-order-quick" ${inStock ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'}
+                    onclick="addToCart(${Number(item.id)})">
+                    ${inStock ? '+ Add to Order' : 'Sold Out'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
 
-        // Filter cards
-        menuCards.forEach(card => {
-          const cardCategory = card.getAttribute('data-category');
-          if (selectedCategory === 'all' || cardCategory === selectedCategory) {
-            card.classList.remove('hidden');
-          } else {
-            card.classList.add('hidden');
+    async function loadMenuFromBackend() {
+      try {
+        const res = await fetch('/api/menu');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.items) && data.items.length > 0) {
+            menuCatalog = data.items;
           }
-        });
+        }
+      } catch {
+        // Offline / file:// mode falls back gracefully to embedded catalog
+      }
+      renderMenu();
+    }
+
+    document.querySelectorAll('.filter-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach((btn) => btn.classList.remove('active'));
+        button.classList.add('active');
+        activeCategory = button.getAttribute('data-category');
+        renderMenu();
       });
     });
 
-    // -------------------------------------------------------------------------
-    // 5. QUICK "ADD TO ORDER" BUTTON HELPER
-    // -------------------------------------------------------------------------
-    function selectItem(itemName) {
-      const notesField = document.getElementById('specialNotes');
-      const contactSection = document.getElementById('contact');
+    document.getElementById('menuSearchInput').addEventListener('input', (e) => {
+      searchTerm = e.target.value;
+      renderMenu();
+    });
 
-      if (notesField) {
-        if (notesField.value.trim() === '') {
-          notesField.value = `Order Item: 1x ${itemName}`;
-        } else if (!notesField.value.includes(itemName)) {
-          notesField.value += `, 1x ${itemName}`;
-        }
+    // -------------------------------------------------------------------------
+    // 4. INTERACTIVE PRE-ORDER CART BAG
+    // -------------------------------------------------------------------------
+    function saveCart() {
+      localStorage.setItem('tdc_cart', JSON.stringify(cart));
+      renderCart();
+    }
+
+    function addToCart(itemId) {
+      const item = menuCatalog.find((m) => m.id === Number(itemId));
+      if (!item || !item.in_stock) return;
+      const existing = cart.find((c) => c.id === item.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+      }
+      saveCart();
+      showToast(`Added "${item.name}" to your pre-order bag!`);
+    }
+
+    function updateCartQty(itemId, delta) {
+      const idx = cart.findIndex((c) => c.id === Number(itemId));
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      saveCart();
+    }
+
+    function renderCart() {
+      const totalQty = cart.reduce((s, c) => s + c.qty, 0);
+      const totalPrice = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      document.getElementById('cartCountBadge').textContent = totalQty;
+
+      const container = document.getElementById('cartItemsContainer');
+      const clearBtn = document.getElementById('clearCartBtn');
+
+      if (cart.length === 0) {
+        clearBtn.style.display = 'none';
+        container.innerHTML = `<div style="font-size:0.83rem;color:var(--muted);">No items added yet. Click <b>+ Add to Order</b> on any menu card above, or submit a table reservation below.</div>`;
+        return;
       }
 
-      // Smooth scroll to form
-      contactSection.scrollIntoView({ behavior: 'smooth' });
-      notesField.focus();
+      clearBtn.style.display = 'inline-block';
+      container.innerHTML =
+        cart
+          .map(
+            (c) => `
+          <div class="cart-item-row">
+            <div>
+              <strong>${escapeHtml(c.name)}</strong>
+              <span style="color:var(--muted);"> · ₹${c.price} each</span>
+            </div>
+            <div class="qty-controls">
+              <button type="button" class="qty-btn" onclick="updateCartQty(${c.id}, -1)">-</button>
+              <span style="min-width:18px;text-align:center;font-weight:700;">${c.qty}</span>
+              <button type="button" class="qty-btn" onclick="updateCartQty(${c.id}, 1)">+</button>
+              <span style="min-width:54px;text-align:right;font-weight:700;">₹${c.price * c.qty}</span>
+            </div>
+          </div>
+        `
+          )
+          .join('') +
+        `<div class="cart-total-row"><span>Estimated Total (${totalQty} items)</span><span>₹${totalPrice}</span></div>`;
+    }
+
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      cart = [];
+      saveCart();
+    });
+
+    document.getElementById('navCartBtn').addEventListener('click', () => {
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Legacy alias kept for compatibility
+    function selectItem(itemName) {
+      const match = menuCatalog.find((m) => m.name.toLowerCase() === itemName.toLowerCase());
+      if (match) addToCart(match.id);
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
     }
 
     // -------------------------------------------------------------------------
-    // 6. INTERACTIVE BOOKING / PRE-ORDER FORM VALIDATION & HANDLING
+    // 5. LIVE BOOKING / PRE-ORDER SUBMISSION TO BACKEND (/api/orders)
     // -------------------------------------------------------------------------
-    // Pre-fill tomorrow's date by default
     const reserveDateField = document.getElementById('reserveDate');
     if (reserveDateField) {
       const tomorrow = new Date();
@@ -1855,43 +2431,277 @@
       reserveDateField.value = tomorrow.toISOString().split('T')[0];
     }
 
-    function handleFormSubmit(e) {
+    async function handleFormSubmit(e) {
       e.preventDefault();
 
-      const name = document.getElementById('custName').value.trim();
-      const phone = document.getElementById('custPhone').value.trim();
-      const type = document.getElementById('inquiryType').value;
-      const date = document.getElementById('reserveDate').value;
+      const customer_name = document.getElementById('custName').value.trim();
+      const customer_phone = document.getElementById('custPhone').value.trim();
+      const customer_email = document.getElementById('custEmail').value.trim();
+      const inquiry_type = document.getElementById('inquiryType').value;
+      const reserve_date = document.getElementById('reserveDate').value;
       const notes = document.getElementById('specialNotes').value.trim();
       const statusDiv = document.getElementById('formStatus');
+      const submitBtn = document.getElementById('orderSubmitBtn');
 
-      if (!name || !phone) {
-        alert('Please fill out all required fields.');
-        return;
-      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving Order...';
+      statusDiv.className = 'form-status';
+      statusDiv.innerHTML = '';
 
-      // Display animated success confirmation
-      statusDiv.className = 'form-status success';
-      statusDiv.innerHTML = `
-        🎉 <strong>Thank you, ${name}!</strong><br/>
-        Your inquiry for <em>${type}</em> on <strong>${date}</strong> has been received. Our team will message you on <strong>${phone}</strong> shortly to confirm your booking!
-      `;
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customer_name,
+            customer_phone,
+            customer_email,
+            inquiry_type,
+            reserve_date,
+            notes,
+            items: cart.map((c) => ({ id: c.id, name: c.name, qty: c.qty }))
+          })
+        });
 
-      // Option to also forward message directly to WhatsApp
-      const confirmSendWhatsApp = confirm(
-        `Thank you ${name}! Would you also like to forward your reservation details directly to The Daily Crust on WhatsApp for instant confirmation?`
-      );
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Could not place order. Please check your details.');
+        }
 
-      if (confirmSendWhatsApp) {
-        const text = encodeURIComponent(
-          `Hi The Daily Crust! My name is ${name}. I would like to reserve/pre-order:\n- Type: ${type}\n- Date: ${date}\n- Details: ${notes || 'No extra notes'}\n- Phone: ${phone}`
+        const order = data.order;
+        const itemSummary =
+          order.items && order.items.length > 0
+            ? order.items.map((i) => `${i.qty}x ${i.name} (₹${i.subtotal})`).join(', ')
+            : notes || inquiry_type;
+
+        const waText = encodeURIComponent(
+          `Hi The Daily Crust! Order Code: ${order.order_code}\nName: ${order.customer_name}\nType: ${order.inquiry_type}\nDate: ${order.reserve_date}\nItems: ${itemSummary}\nTotal: ₹${order.total_amount}`
         );
-        window.open(`https://wa.me/919823045678?text=${text}`, '_blank');
-      }
 
-      // Reset form fields
-      document.getElementById('bookingForm').reset();
+        statusDiv.className = 'form-status success';
+        statusDiv.innerHTML = `
+          🎉 <strong>Order Confirmed! Tracking Code: <span style="text-decoration:underline;">${escapeHtml(order.order_code)}</span></strong><br/>
+          Thank you, ${escapeHtml(order.customer_name)}! Your <em>${escapeHtml(order.inquiry_type)}</em> for <strong>${escapeHtml(order.reserve_date)}</strong> is saved (Status: <b>${escapeHtml(order.status)}</b>).
+          ${order.total_amount > 0 ? `<br/>Order Total: <b>₹${order.total_amount}</b>` : ''}
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+            <button type="button" class="btn btn-primary btn-small" onclick="openTrackerWithCode('${escapeHtml(order.order_code)}')">
+              Track Order Status
+            </button>
+            <a class="btn btn-outline btn-small" href="https://wa.me/919823045678?text=${waText}" target="_blank" rel="noopener">
+              Share on WhatsApp
+            </a>
+          </div>
+        `;
+
+        cart = [];
+        saveCart();
+        document.getElementById('bookingForm').reset();
+        if (reserveDateField) {
+          const tomorrow = new Date();
+          tomorrow.setDate(tomorrow.getDate() + 1);
+          reserveDateField.value = tomorrow.toISOString().split('T')[0];
+        }
+      } catch (err) {
+        statusDiv.className = 'form-status error';
+        statusDiv.textContent = err.message || 'Network error while saving your order.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Confirm & Place Order</span>';
+      }
     }
+
+    // -------------------------------------------------------------------------
+    // 6. LIVE ORDER TRACKER MODAL (/api/orders/track)
+    // -------------------------------------------------------------------------
+    const trackerModal = document.getElementById('trackerModal');
+    const ORDER_PIPELINE = ['Pending', 'Confirmed', 'Baking', 'Ready', 'Completed'];
+
+    function openTrackerModal() {
+      trackerModal.classList.add('open');
+      document.getElementById('trackerQueryInput').focus();
+    }
+
+    function openTrackerWithCode(code) {
+      openTrackerModal();
+      document.getElementById('trackerQueryInput').value = code;
+      runOrderLookup(code);
+    }
+
+    document.getElementById('navTrackBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      openTrackerModal();
+    });
+    document.getElementById('openTrackerFromForm').addEventListener('click', openTrackerModal);
+    document.getElementById('closeTrackerBtn').addEventListener('click', () => trackerModal.classList.remove('open'));
+    trackerModal.addEventListener('click', (e) => {
+      if (e.target === trackerModal) trackerModal.classList.remove('open');
+    });
+
+    async function runOrderLookup(query) {
+      const resultEl = document.getElementById('trackerResult');
+      resultEl.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">Searching bakery records...</p>';
+      const trimmed = query.trim();
+      const param = trimmed.toUpperCase().startsWith('TDC-')
+        ? `code=${encodeURIComponent(trimmed)}`
+        : `phone=${encodeURIComponent(trimmed)}`;
+
+      try {
+        const res = await fetch(`/api/orders/track?${param}`);
+        const data = await res.json();
+        if (!res.ok) {
+          resultEl.innerHTML = `<div class="form-status error" style="margin-top:0;">${escapeHtml(data.error || 'Order not found.')}</div>`;
+          return;
+        }
+
+        resultEl.innerHTML = data.orders
+          .map((o) => {
+            const currentIdx = ORDER_PIPELINE.indexOf(o.status);
+            const stepsHtml =
+              o.status === 'Cancelled'
+                ? `<div class="form-status error" style="margin:10px 0;">This order was Cancelled.</div>`
+                : `<div class="tracker-steps">
+                    ${ORDER_PIPELINE.map((step, i) => {
+                      const cls = i < currentIdx ? 'done' : i === currentIdx ? 'current' : '';
+                      return `<div class="tracker-step ${cls}">${step}</div>`;
+                    }).join('')}
+                  </div>`;
+            const itemsList =
+              o.items && o.items.length > 0
+                ? o.items.map((it) => `${it.qty}× ${escapeHtml(it.name)}`).join(', ')
+                : escapeHtml(o.notes || 'Standard booking');
+
+            return `
+              <div style="border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;background:var(--bg);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong>${escapeHtml(o.order_code)} · ${escapeHtml(o.customer_name)}</strong>
+                  <span class="badge">${escapeHtml(o.status)}</span>
+                </div>
+                <div style="font-size:0.83rem;color:var(--muted);margin-top:6px;">
+                  ${escapeHtml(o.inquiry_type)} · Pickup Date: <b>${escapeHtml(o.reserve_date)}</b>
+                  ${o.total_amount > 0 ? ` · Total: <b>₹${o.total_amount}</b>` : ''}
+                </div>
+                <div style="font-size:0.83rem;margin-top:6px;">Items: ${itemsList}</div>
+                ${stepsHtml}
+              </div>
+            `;
+          })
+          .join('');
+      } catch {
+        resultEl.innerHTML = `<div class="form-status error" style="margin-top:0;">Unable to reach backend server. Make sure Node server is running.</div>`;
+      }
+    }
+
+    document.getElementById('trackerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      runOrderLookup(document.getElementById('trackerQueryInput').value);
+    });
+
+    // -------------------------------------------------------------------------
+    // 7. LIVE REVIEWS HYDRATION & SUBMISSION (/api/reviews)
+    // -------------------------------------------------------------------------
+    function renderReviews(reviews, averageRating) {
+      const grid = document.getElementById('reviewsGrid');
+      const summary = document.getElementById('reviewsSummaryText');
+      if (summary && reviews.length > 0) {
+        summary.textContent = `Rated ${averageRating} ★ across ${reviews.length} verified customer reviews.`;
+      }
+      grid.innerHTML = reviews
+        .map((r) => {
+          const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+          return `
+            <div class="review-card">
+              <div>
+                <div class="stars">${stars}</div>
+                <p class="review-text">"${escapeHtml(r.comment)}"</p>
+              </div>
+              <div class="reviewer-meta">
+                <img src="${escapeHtml(r.avatar_url)}" alt="${escapeHtml(r.customer_name)}" class="reviewer-avatar" />
+                <div>
+                  <div class="reviewer-name">${escapeHtml(r.customer_name)}</div>
+                  <div class="reviewer-role">${escapeHtml(r.role || 'Verified Customer')}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function loadReviewsFromBackend() {
+      try {
+        const res = await fetch('/api/reviews');
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.reviews) && data.reviews.length > 0) {
+            renderReviews(data.reviews, data.averageRating);
+          }
+        }
+      } catch {
+        // Fallback keeps static HTML reviews if offline
+      }
+    }
+
+    const reviewComposer = document.getElementById('reviewComposer');
+    document.getElementById('toggleReviewFormBtn').addEventListener('click', () => {
+      reviewComposer.classList.toggle('open');
+    });
+
+    document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('revStatus');
+      const btn = document.getElementById('revSubmitBtn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/reviews', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customer_name: document.getElementById('revName').value.trim(),
+            role: document.getElementById('revRole').value.trim(),
+            rating: Number(document.getElementById('revRating').value),
+            comment: document.getElementById('revComment').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not submit review.');
+        statusEl.className = 'form-status success';
+        statusEl.textContent = 'Thank you! Your review has been published.';
+        document.getElementById('reviewForm').reset();
+        await loadReviewsFromBackend();
+      } catch (err) {
+        statusEl.className = 'form-status error';
+        statusEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 8. NEWSLETTER SUBSCRIPTION (/api/newsletter)
+    // -------------------------------------------------------------------------
+    document.getElementById('newsletterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('newsletterMsg');
+      const emailInput = document.getElementById('newsletterEmail');
+      try {
+        const res = await fetch('/api/newsletter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: emailInput.value.trim() })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to subscribe.');
+        msgEl.textContent = data.message;
+        emailInput.value = '';
+      } catch (err) {
+        msgEl.textContent = err.message;
+      }
+    });
+
+    // Initialize full-stack frontend state
+    renderCart();
+    loadMenuFromBackend();
+    loadReviewsFromBackend();
   </script>
 </body>
 

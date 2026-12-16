@@ -1,13 +1,10 @@
 const fs = require('fs');
 const path = require('path');
-const { INITIAL_MENU_ITEMS, INITIAL_REVIEWS } = require('./seed');
+const { INITIAL_MENU_ITEMS, INITIAL_REVIEWS, INITIAL_SETTINGS } = require('./seed');
 const { createMongoStore } = require('./mongo-store');
 
 const VALID_ORDER_STATUSES = ['Pending', 'Confirmed', 'Baking', 'Ready', 'Completed', 'Cancelled'];
 
-/**
- * Resolves a writable data directory (uses project ./data locally, or /tmp on read-only serverless hosts).
- */
 function resolveDataDir(customDir) {
   if (customDir) {
     fs.mkdirSync(customDir, { recursive: true });
@@ -27,12 +24,6 @@ function resolveDataDir(customDir) {
   }
 }
 
-/**
- * Creates an async database store:
- * 1. MongoDB (when MONGODB_URI is provided)
- * 2. Built-in node:sqlite (local SQL fallback)
- * 3. JSON file (serverless fallback if node:sqlite is unavailable)
- */
 async function createStore(options = {}) {
   const mongoUri = options.mongoUri !== undefined ? options.mongoUri : process.env.MONGODB_URI;
   const mongoDbName = options.mongoDbName || process.env.MONGODB_DB_NAME || 'daily_crust_bakery';
@@ -55,9 +46,6 @@ async function createStore(options = {}) {
   return createJsonStore(dataDir, options.inMemory);
 }
 
-/**
- * SQLite store implementation using Node's built-in DatabaseSync.
- */
 function createSqliteStore(DatabaseSync, dataDir, inMemory) {
   const dbPath = inMemory ? ':memory:' : path.join(dataDir, 'bakery.db');
   const db = new DatabaseSync(dbPath);
@@ -101,6 +89,9 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
       rating INTEGER NOT NULL,
       comment TEXT NOT NULL,
       avatar_url TEXT NOT NULL,
+      owner_reply TEXT DEFAULT '',
+      replied_at TEXT DEFAULT '',
+      is_featured INTEGER DEFAULT 0,
       created_at TEXT NOT NULL
     );
 
@@ -109,7 +100,28 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
       email TEXT UNIQUE NOT NULL,
       subscribed_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS store_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      announcement_text TEXT NOT NULL,
+      announcement_enabled INTEGER DEFAULT 1,
+      accepting_orders INTEGER DEFAULT 1,
+      daily_special_note TEXT DEFAULT '',
+      updated_at TEXT NOT NULL
+    );
   `);
+
+  // Safe schema migration for existing SQLite databases
+  const safeAlter = (sql) => {
+    try {
+      db.exec(sql);
+    } catch {
+      // Column already exists
+    }
+  };
+  safeAlter("ALTER TABLE reviews ADD COLUMN owner_reply TEXT DEFAULT ''");
+  safeAlter("ALTER TABLE reviews ADD COLUMN replied_at TEXT DEFAULT ''");
+  safeAlter('ALTER TABLE reviews ADD COLUMN is_featured INTEGER DEFAULT 0');
 
   const menuCount = db.prepare('SELECT COUNT(*) AS count FROM menu_items').get().count;
   if (menuCount === 0) {
@@ -137,13 +149,37 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
   const reviewCount = db.prepare('SELECT COUNT(*) AS count FROM reviews').get().count;
   if (reviewCount === 0) {
     const insertReview = db.prepare(`
-      INSERT INTO reviews (customer_name, role, rating, comment, avatar_url, created_at)
-      VALUES (?, ?, ?, ?, ?, ?)
+      INSERT INTO reviews (customer_name, role, rating, comment, avatar_url, owner_reply, replied_at, is_featured, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     const now = new Date().toISOString();
     for (const rev of INITIAL_REVIEWS) {
-      insertReview.run(rev.customer_name, rev.role, rev.rating, rev.comment, rev.avatar_url, now);
+      insertReview.run(
+        rev.customer_name,
+        rev.role,
+        rev.rating,
+        rev.comment,
+        rev.avatar_url,
+        rev.owner_reply || '',
+        rev.replied_at || '',
+        rev.is_featured ? 1 : 0,
+        now
+      );
     }
+  }
+
+  const settingsRow = db.prepare('SELECT * FROM store_settings WHERE id = 1').get();
+  if (!settingsRow) {
+    db.prepare(`
+      INSERT INTO store_settings (id, announcement_text, announcement_enabled, accepting_orders, daily_special_note, updated_at)
+      VALUES (1, ?, ?, ?, ?, ?)
+    `).run(
+      INITIAL_SETTINGS.announcement_text,
+      INITIAL_SETTINGS.announcement_enabled,
+      INITIAL_SETTINGS.accepting_orders,
+      INITIAL_SETTINGS.daily_special_note,
+      INITIAL_SETTINGS.updated_at
+    );
   }
 
   const normalizeRow = (row) => (row ? { ...row } : null);
@@ -307,14 +343,14 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
     },
 
     async listReviews() {
-      return db.prepare('SELECT * FROM reviews ORDER BY id DESC').all().map(normalizeRow);
+      return db.prepare('SELECT * FROM reviews ORDER BY is_featured DESC, id DESC').all().map(normalizeRow);
     },
 
     async createReview(data) {
       const now = new Date().toISOString();
       const res = db.prepare(`
-        INSERT INTO reviews (customer_name, role, rating, comment, avatar_url, created_at)
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO reviews (customer_name, role, rating, comment, avatar_url, owner_reply, replied_at, is_featured, created_at)
+        VALUES (?, ?, ?, ?, ?, '', '', 0, ?)
       `).run(
         data.customer_name,
         data.role || 'Verified Customer',
@@ -324,6 +360,28 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
         now
       );
       return normalizeRow(db.prepare('SELECT * FROM reviews WHERE id = ?').get(res.lastInsertRowid));
+    },
+
+    async updateReview(id, updates) {
+      const existing = normalizeRow(db.prepare('SELECT * FROM reviews WHERE id = ?').get(Number(id)));
+      if (!existing) return null;
+      const owner_reply =
+        updates.owner_reply !== undefined ? String(updates.owner_reply).trim() : existing.owner_reply || '';
+      const replied_at =
+        updates.owner_reply !== undefined ? (owner_reply ? new Date().toISOString() : '') : existing.replied_at || '';
+      const is_featured = updates.is_featured !== undefined ? (updates.is_featured ? 1 : 0) : existing.is_featured || 0;
+      db.prepare('UPDATE reviews SET owner_reply = ?, replied_at = ?, is_featured = ? WHERE id = ?').run(
+        owner_reply,
+        replied_at,
+        is_featured,
+        Number(id)
+      );
+      return normalizeRow(db.prepare('SELECT * FROM reviews WHERE id = ?').get(Number(id)));
+    },
+
+    async deleteReview(id) {
+      const res = db.prepare('DELETE FROM reviews WHERE id = ?').run(Number(id));
+      return res.changes > 0;
     },
 
     async subscribeNewsletter(email) {
@@ -337,6 +395,42 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
         alreadySubscribed: false,
         subscriber: normalizeRow(db.prepare('SELECT * FROM newsletter_subscribers WHERE id = ?').get(res.lastInsertRowid))
       };
+    },
+
+    async listSubscribers() {
+      return db.prepare('SELECT * FROM newsletter_subscribers ORDER BY id DESC').all().map(normalizeRow);
+    },
+
+    async getSettings() {
+      const row = db.prepare('SELECT * FROM store_settings WHERE id = 1').get();
+      return row ? normalizeRow(row) : { ...INITIAL_SETTINGS };
+    },
+
+    async updateSettings(updates) {
+      const current = await this.getSettings();
+      const next = {
+        announcement_text:
+          updates.announcement_text !== undefined ? String(updates.announcement_text).trim() : current.announcement_text,
+        announcement_enabled:
+          updates.announcement_enabled !== undefined ? (updates.announcement_enabled ? 1 : 0) : current.announcement_enabled,
+        accepting_orders:
+          updates.accepting_orders !== undefined ? (updates.accepting_orders ? 1 : 0) : current.accepting_orders,
+        daily_special_note:
+          updates.daily_special_note !== undefined ? String(updates.daily_special_note).trim() : current.daily_special_note,
+        updated_at: new Date().toISOString()
+      };
+      db.prepare(`
+        UPDATE store_settings
+        SET announcement_text = ?, announcement_enabled = ?, accepting_orders = ?, daily_special_note = ?, updated_at = ?
+        WHERE id = 1
+      `).run(
+        next.announcement_text,
+        next.announcement_enabled,
+        next.accepting_orders,
+        next.daily_special_note,
+        next.updated_at
+      );
+      return this.getSettings();
     },
 
     async getStats() {
@@ -365,9 +459,6 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
   };
 }
 
-/**
- * JSON file fallback store for environments without MongoDB or node:sqlite.
- */
 function createJsonStore(dataDir, inMemory) {
   const filePath = inMemory ? null : path.join(dataDir, 'bakery.json');
   const now = new Date().toISOString();
@@ -377,7 +468,8 @@ function createJsonStore(dataDir, inMemory) {
     menu_items: [],
     orders: [],
     reviews: [],
-    newsletter_subscribers: []
+    newsletter_subscribers: [],
+    store_settings: { ...INITIAL_SETTINGS }
   };
 
   if (filePath && fs.existsSync(filePath)) {
@@ -399,9 +491,16 @@ function createJsonStore(dataDir, inMemory) {
   if (state.reviews.length === 0) {
     state.reviews = INITIAL_REVIEWS.map((rev) => ({
       id: state.nextIds.reviews++,
+      owner_reply: '',
+      replied_at: '',
+      is_featured: 0,
       ...rev,
       created_at: now
     }));
+  }
+
+  if (!state.store_settings) {
+    state.store_settings = { ...INITIAL_SETTINGS };
   }
 
   const persist = () => {
@@ -533,7 +632,7 @@ function createJsonStore(dataDir, inMemory) {
     },
 
     async listReviews() {
-      return [...state.reviews].sort((a, b) => b.id - a.id);
+      return [...state.reviews].sort((a, b) => (b.is_featured || 0) - (a.is_featured || 0) || b.id - a.id);
     },
 
     async createReview(data) {
@@ -544,11 +643,35 @@ function createJsonStore(dataDir, inMemory) {
         rating: Number(data.rating),
         comment: data.comment,
         avatar_url: data.avatar_url,
+        owner_reply: '',
+        replied_at: '',
+        is_featured: 0,
         created_at: new Date().toISOString()
       };
       state.reviews.unshift(review);
       persist();
       return review;
+    },
+
+    async updateReview(id, updates) {
+      const idx = state.reviews.findIndex((r) => r.id === Number(id));
+      if (idx === -1) return null;
+      const existing = state.reviews[idx];
+      const owner_reply =
+        updates.owner_reply !== undefined ? String(updates.owner_reply).trim() : existing.owner_reply || '';
+      const replied_at =
+        updates.owner_reply !== undefined ? (owner_reply ? new Date().toISOString() : '') : existing.replied_at || '';
+      const is_featured = updates.is_featured !== undefined ? (updates.is_featured ? 1 : 0) : existing.is_featured || 0;
+      state.reviews[idx] = { ...existing, owner_reply, replied_at, is_featured };
+      persist();
+      return state.reviews[idx];
+    },
+
+    async deleteReview(id) {
+      const before = state.reviews.length;
+      state.reviews = state.reviews.filter((r) => r.id !== Number(id));
+      persist();
+      return state.reviews.length < before;
     },
 
     async subscribeNewsletter(email) {
@@ -562,6 +685,31 @@ function createJsonStore(dataDir, inMemory) {
       state.newsletter_subscribers.push(sub);
       persist();
       return { alreadySubscribed: false, subscriber: sub };
+    },
+
+    async listSubscribers() {
+      return [...state.newsletter_subscribers].sort((a, b) => b.id - a.id);
+    },
+
+    async getSettings() {
+      return { ...state.store_settings };
+    },
+
+    async updateSettings(updates) {
+      const current = state.store_settings;
+      state.store_settings = {
+        announcement_text:
+          updates.announcement_text !== undefined ? String(updates.announcement_text).trim() : current.announcement_text,
+        announcement_enabled:
+          updates.announcement_enabled !== undefined ? (updates.announcement_enabled ? 1 : 0) : current.announcement_enabled,
+        accepting_orders:
+          updates.accepting_orders !== undefined ? (updates.accepting_orders ? 1 : 0) : current.accepting_orders,
+        daily_special_note:
+          updates.daily_special_note !== undefined ? String(updates.daily_special_note).trim() : current.daily_special_note,
+        updated_at: new Date().toISOString()
+      };
+      persist();
+      return state.store_settings;
     },
 
     async getStats() {

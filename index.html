@@ -1212,6 +1212,98 @@
       display: block;
     }
 
+    .announcement-bar {
+      background: linear-gradient(90deg, var(--brand-dark), var(--brand));
+      color: #ffffff;
+      text-align: center;
+      padding: 9px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .announcement-bar.visible {
+      display: flex;
+    }
+
+    .daily-special-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--brand-light);
+      color: var(--brand);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .review-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .review-filter-btn {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .review-filter-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .owner-reply-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg);
+      border-left: 3px solid var(--brand);
+      font-size: 0.84rem;
+    }
+
+    .owner-reply-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--brand);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .featured-tag {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: #fef3c7;
+      color: #92400e;
+      vertical-align: middle;
+    }
+
+    .reviews-pagination {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+
     /* Order Tracker Modal */
     .modal-backdrop {
       position: fixed;
@@ -1508,6 +1600,11 @@
 
 <body>
 
+  <!-- Owner Live Announcement Bar (Controlled from /admin) -->
+  <div class="announcement-bar" id="announcementBar">
+    <span id="announcementText"></span>
+  </div>
+
   <!-- =========================================================================
        NAVIGATION BAR
        ========================================================================= -->
@@ -1574,8 +1671,8 @@
           </div>
           <div class="hero-trust">
             <div class="trust-item">
-              <span class="trust-number">4.9 ★</span>
-              <span class="trust-label">850+ Google Reviews</span>
+              <span class="trust-number" id="heroReviewRating">5.0 ★</span>
+              <span class="trust-label" id="heroReviewLabel">Verified Reviews</span>
             </div>
             <div class="trust-item">
               <span class="trust-number">36-Hr</span>
@@ -1599,6 +1696,8 @@
             </div>
           </div>
         </div>
+
+        <div class="reviews-pagination" id="reviewsPagination"></div>
       </div>
     </section>
 
@@ -1661,6 +1760,8 @@
             </div>
           </div>
         </div>
+
+        <div class="reviews-pagination" id="reviewsPagination"></div>
       </div>
     </section>
 
@@ -1673,6 +1774,7 @@
           <span class="badge">Artisan Selection</span>
           <h2>Crafted Fresh Every Morning</h2>
           <p>Discover our signature sourdough breads, flaky viennoiserie, and specialty brews.</p>
+          <div id="dailySpecialSlot"></div>
         </div>
 
         <!-- Bonus JS Feature 2: Category Filter Tabs + Search -->
@@ -1819,6 +1921,8 @@
             </div>
           </article>
         </div>
+
+        <div class="reviews-pagination" id="reviewsPagination"></div>
       </div>
     </section>
 
@@ -1849,6 +1953,8 @@
             <p>Fair compensation paid directly to shade-grown coffee farmers in Southern India.</p>
           </div>
         </div>
+
+        <div class="reviews-pagination" id="reviewsPagination"></div>
       </div>
     </section>
 
@@ -1864,9 +1970,11 @@
         </div>
 
         <div class="review-toolbar">
-          <span style="font-size: 0.9rem; color: var(--muted); font-weight: 600;">
-            Verified bakery feedback stored in our live database
-          </span>
+          <div class="review-filters" id="reviewFilterButtons">
+            <button type="button" class="review-filter-btn active" data-rating="all">All Reviews</button>
+            <button type="button" class="review-filter-btn" data-rating="5">5 ★ Only</button>
+            <button type="button" class="review-filter-btn" data-rating="4-below">4 ★ & Below</button>
+          </div>
           <button type="button" class="btn btn-outline btn-small" id="toggleReviewFormBtn">
             ✍️ Write a Review
           </button>
@@ -1962,6 +2070,8 @@
             </div>
           </div>
         </div>
+
+        <div class="reviews-pagination" id="reviewsPagination"></div>
       </div>
     </section>
 
@@ -2015,6 +2125,7 @@
             </button>
           </div>
           <p>Orders are saved directly to our bakery system and receive a live tracking code.</p>
+          <div id="ordersPausedAlert" class="form-status error" style="margin-top:0;margin-bottom:16px;"></div>
 
           <!-- Live Pre-Order Cart Summary -->
           <div class="cart-bag-box" id="cartBagBox">
@@ -2079,6 +2190,8 @@
             <div id="formStatus" class="form-status"></div>
           </form>
         </div>
+
+        <div class="reviews-pagination" id="reviewsPagination"></div>
       </div>
     </section>
   </main>
@@ -2137,6 +2250,8 @@
             📍 14 Ferguson College Rd, Shivajinagar, Pune
           </p>
         </div>
+
+        <div class="reviews-pagination" id="reviewsPagination"></div>
       </div>
 
       <div class="footer-bottom">
@@ -2309,7 +2424,7 @@
 
     async function loadMenuFromBackend() {
       try {
-        const res = await fetch('/api/menu');
+        const res = await fetch('/api/menu', { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data.items) && data.items.length > 0) {
@@ -2320,6 +2435,46 @@
         // Offline / file:// mode falls back gracefully to embedded catalog
       }
       renderMenu();
+    }
+
+    async function loadSettingsFromBackend() {
+      try {
+        const res = await fetch('/api/settings', { cache: 'no-store' });
+        if (!res.ok) return;
+        const { settings } = await res.json();
+        if (!settings) return;
+
+        const bar = document.getElementById('announcementBar');
+        const barText = document.getElementById('announcementText');
+        if (bar && barText && settings.announcement_enabled && settings.announcement_text) {
+          barText.textContent = settings.announcement_text;
+          bar.classList.add('visible');
+        } else if (bar) {
+          bar.classList.remove('visible');
+        }
+
+        const specialSlot = document.getElementById('dailySpecialSlot');
+        if (specialSlot) {
+          specialSlot.innerHTML = settings.daily_special_note
+            ? `<div class="daily-special-pill">✨ ${escapeHtml(settings.daily_special_note)}</div>`
+            : '';
+        }
+
+        const pausedEl = document.getElementById('ordersPausedAlert');
+        const submitBtn = document.getElementById('orderSubmitBtn');
+        if (pausedEl && submitBtn) {
+          if (!settings.accepting_orders) {
+            pausedEl.style.display = 'block';
+            pausedEl.textContent = 'Online pre-orders are temporarily paused by the bakery owner. Please call or WhatsApp us.';
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>Online Pre-Orders Paused</span>';
+          } else {
+            pausedEl.style.display = 'none';
+          }
+        }
+      } catch {
+        // Offline safe
+      }
     }
 
     document.querySelectorAll('.filter-btn').forEach((button) => {
@@ -2597,24 +2752,62 @@
     });
 
     // -------------------------------------------------------------------------
-    // 7. LIVE REVIEWS HYDRATION & SUBMISSION (/api/reviews)
+    // 7. LIVE REVIEWS HYDRATION, VIEW MORE PAGINATION & SUBMISSION (/api/reviews)
     // -------------------------------------------------------------------------
-    function renderReviews(reviews, averageRating) {
+    let allReviewsCache = [];
+    let reviewRatingFilter = 'all';
+    let visibleReviewsLimit = 3;
+
+    function getFilteredReviews() {
+      if (reviewRatingFilter === '5') return allReviewsCache.filter((r) => r.rating === 5);
+      if (reviewRatingFilter === '4-below') return allReviewsCache.filter((r) => r.rating <= 4);
+      return allReviewsCache;
+    }
+
+    function renderReviews(averageRating, totalCount) {
       const grid = document.getElementById('reviewsGrid');
       const summary = document.getElementById('reviewsSummaryText');
-      if (summary && reviews.length > 0) {
-        summary.textContent = `Rated ${averageRating} ★ across ${reviews.length} verified customer reviews.`;
+      const paginationEl = document.getElementById('reviewsPagination');
+      const heroRating = document.getElementById('heroReviewRating');
+      const heroLabel = document.getElementById('heroReviewLabel');
+
+      const total = totalCount ?? allReviewsCache.length;
+      if (summary && total > 0) {
+        summary.textContent = `Rated ${averageRating} ★ across ${total} verified customer reviews.`;
       }
-      grid.innerHTML = reviews
+      if (heroRating && total > 0) {
+        heroRating.textContent = `${averageRating} ★`;
+      }
+      if (heroLabel && total > 0) {
+        heroLabel.textContent = `${total} Verified Reviews`;
+      }
+
+      const filtered = getFilteredReviews();
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--muted);">No reviews match this rating filter yet.</div>`;
+        paginationEl.innerHTML = '';
+        return;
+      }
+
+      const visibleSlice = filtered.slice(0, visibleReviewsLimit);
+      grid.innerHTML = visibleSlice
         .map((r) => {
           const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+          const featuredBadge = r.is_featured ? `<span class="featured-tag">★ Featured</span>` : '';
+          const replyHtml = r.owner_reply
+            ? `<div class="owner-reply-box">
+                 <div class="owner-reply-label">🥖 Owner Reply · The Daily Crust</div>
+                 <div>${escapeHtml(r.owner_reply)}</div>
+               </div>`
+            : '';
           return `
             <div class="review-card">
               <div>
-                <div class="stars">${stars}</div>
+                <div class="stars">${stars}${featuredBadge}</div>
                 <p class="review-text">"${escapeHtml(r.comment)}"</p>
+                ${replyHtml}
               </div>
-              <div class="reviewer-meta">
+              <div class="reviewer-meta" style="margin-top:16px;">
                 <img src="${escapeHtml(r.avatar_url)}" alt="${escapeHtml(r.customer_name)}" class="reviewer-avatar" />
                 <div>
                   <div class="reviewer-name">${escapeHtml(r.customer_name)}</div>
@@ -2625,21 +2818,66 @@
           `;
         })
         .join('');
+
+      // View More / Show Less controls
+      const remaining = filtered.length - visibleReviewsLimit;
+      const buttons = [];
+      if (remaining > 0) {
+        const nextCount = Math.min(remaining, 6);
+        buttons.push(
+          `<button type="button" class="btn btn-outline btn-small" id="viewMoreReviewsBtn">View More Reviews (+${nextCount} of ${remaining} more)</button>`
+        );
+      }
+      if (visibleReviewsLimit > 3 && filtered.length > 3) {
+        buttons.push(
+          `<button type="button" class="btn btn-outline btn-small" id="showLessReviewsBtn">Show Less</button>`
+        );
+      }
+      paginationEl.innerHTML = buttons.join('');
+
+      const moreBtn = document.getElementById('viewMoreReviewsBtn');
+      if (moreBtn) {
+        moreBtn.addEventListener('click', () => {
+          visibleReviewsLimit += 6;
+          renderReviews(averageRating, total);
+        });
+      }
+      const lessBtn = document.getElementById('showLessReviewsBtn');
+      if (lessBtn) {
+        lessBtn.addEventListener('click', () => {
+          visibleReviewsLimit = 3;
+          renderReviews(averageRating, total);
+          document.getElementById('reviews').scrollIntoView({ behavior: 'smooth' });
+        });
+      }
     }
 
     async function loadReviewsFromBackend() {
       try {
-        const res = await fetch('/api/reviews');
+        const res = await fetch('/api/reviews', { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          if (Array.isArray(data.reviews) && data.reviews.length > 0) {
-            renderReviews(data.reviews, data.averageRating);
+          if (Array.isArray(data.reviews)) {
+            allReviewsCache = data.reviews;
+            window._latestAvgRating = data.averageRating;
+            window._latestTotalReviews = data.totalCount ?? data.reviews.length;
+            renderReviews(data.averageRating, window._latestTotalReviews);
           }
         }
       } catch {
         // Fallback keeps static HTML reviews if offline
       }
     }
+
+    document.querySelectorAll('.review-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.review-filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        reviewRatingFilter = btn.getAttribute('data-rating');
+        visibleReviewsLimit = 3;
+        renderReviews(window._latestAvgRating || 5.0, window._latestTotalReviews || allReviewsCache.length);
+      });
+    });
 
     const reviewComposer = document.getElementById('reviewComposer');
     document.getElementById('toggleReviewFormBtn').addEventListener('click', () => {
@@ -2650,7 +2888,17 @@
       e.preventDefault();
       const statusEl = document.getElementById('revStatus');
       const btn = document.getElementById('revSubmitBtn');
+      statusEl.className = 'form-status';
+      statusEl.textContent = '';
+
+      if (window.location.protocol === 'file:') {
+        statusEl.className = 'form-status error';
+        statusEl.textContent = 'Please open this site via http://localhost:3000 or https://apnoaitask3.vercel.app to save reviews to the database.';
+        return;
+      }
+
       btn.disabled = true;
+      btn.textContent = 'Publishing...';
       try {
         const res = await fetch('/api/reviews', {
           method: 'POST',
@@ -2665,14 +2913,23 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Could not submit review.');
         statusEl.className = 'form-status success';
-        statusEl.textContent = 'Thank you! Your review has been published.';
+        statusEl.textContent = 'Thank you! Your review has been saved to our database and is now live.';
         document.getElementById('reviewForm').reset();
+
+        // Reset filter to All and ensure the newly added review is visible
+        reviewRatingFilter = 'all';
+        document.querySelectorAll('.review-filter-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-rating') === 'all');
+        });
+        visibleReviewsLimit = Math.max(visibleReviewsLimit, 6);
         await loadReviewsFromBackend();
+        showToast('Review saved to MongoDB & published live!');
       } catch (err) {
         statusEl.className = 'form-status error';
         statusEl.textContent = err.message;
       } finally {
         btn.disabled = false;
+        btn.textContent = 'Publish Review';
       }
     });
 
@@ -2700,6 +2957,7 @@
 
     // Initialize full-stack frontend state
     renderCart();
+    loadSettingsFromBackend();
     loadMenuFromBackend();
     loadReviewsFromBackend();
   </script>

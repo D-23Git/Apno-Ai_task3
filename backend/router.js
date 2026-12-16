@@ -15,6 +15,7 @@ const DEFAULT_AVATARS = [
 function sendJson(res, statusCode, payload) {
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store, no-cache, must-revalidate',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization'
@@ -113,7 +114,25 @@ function createApiHandler(storeOrPromise) {
         return true;
       }
 
-      // 2. Menu endpoints
+      // 2. Store Settings (Owner announcement banner & order pause toggle)
+      if (req.method === 'GET' && pathname === '/api/settings') {
+        const settings = await store.getSettings();
+        sendJson(res, 200, { settings });
+        return true;
+      }
+
+      if (req.method === 'PATCH' && pathname === '/api/settings') {
+        if (!verifyAdminToken(req.headers.authorization)) {
+          sendJson(res, 401, { error: 'Unauthorized. Owner login required.' });
+          return true;
+        }
+        const body = await readJsonBody(req);
+        const settings = await store.updateSettings(body);
+        sendJson(res, 200, { settings });
+        return true;
+      }
+
+      // 3. Menu endpoints
       if (req.method === 'GET' && pathname === '/api/menu') {
         const category = urlObj.searchParams.get('category') || 'all';
         const search = urlObj.searchParams.get('search') || '';
@@ -195,14 +214,28 @@ function createApiHandler(storeOrPromise) {
         }
       }
 
-      // 3. Reviews endpoints
+      // 4. Reviews endpoints (with pagination, filter, owner reply, featured, delete)
       if (req.method === 'GET' && pathname === '/api/reviews') {
-        const reviews = await store.listReviews();
+        const allReviews = await store.listReviews();
         const avgRating =
-          reviews.length > 0
-            ? Number((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1))
+          allReviews.length > 0
+            ? Number((allReviews.reduce((sum, r) => sum + r.rating, 0) / allReviews.length).toFixed(1))
             : 5.0;
-        sendJson(res, 200, { reviews, count: reviews.length, averageRating: avgRating });
+
+        const ratingFilter = urlObj.searchParams.get('rating');
+        let filtered = allReviews;
+        if (ratingFilter === '5') {
+          filtered = allReviews.filter((r) => r.rating === 5);
+        } else if (ratingFilter === '4-below') {
+          filtered = allReviews.filter((r) => r.rating <= 4);
+        }
+
+        sendJson(res, 200, {
+          reviews: filtered,
+          count: filtered.length,
+          totalCount: allReviews.length,
+          averageRating: avgRating
+        });
         return true;
       }
 
@@ -213,9 +246,9 @@ function createApiHandler(storeOrPromise) {
         const rating = Number(body.rating);
         const comment = String(body.comment || '').trim();
 
-        if (customer_name.length < 2 || comment.length < 8 || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+        if (customer_name.length < 2 || comment.length < 4 || !Number.isInteger(rating) || rating < 1 || rating > 5) {
           sendJson(res, 400, {
-            error: 'Please enter your name (2+ chars), rating (1-5), and a review comment (8+ chars).'
+            error: 'Please enter your name (2+ chars), rating (1-5), and a short review comment (4+ chars).'
           });
           return true;
         }
@@ -232,8 +265,42 @@ function createApiHandler(storeOrPromise) {
         return true;
       }
 
-      // 4. Customer Order Creation & Live Order Tracking
+      const reviewMatch = pathname.match(/^\/api\/reviews\/(\d+)$/);
+      if (reviewMatch) {
+        if (!verifyAdminToken(req.headers.authorization)) {
+          sendJson(res, 401, { error: 'Unauthorized. Owner login required.' });
+          return true;
+        }
+        const id = Number(reviewMatch[1]);
+        if (req.method === 'PATCH') {
+          const body = await readJsonBody(req);
+          const updated = await store.updateReview(id, body);
+          if (!updated) {
+            sendJson(res, 404, { error: 'Review not found.' });
+            return true;
+          }
+          sendJson(res, 200, { review: updated });
+          return true;
+        }
+        if (req.method === 'DELETE') {
+          const deleted = await store.deleteReview(id);
+          if (!deleted) {
+            sendJson(res, 404, { error: 'Review not found.' });
+            return true;
+          }
+          sendJson(res, 200, { deleted: true });
+          return true;
+        }
+      }
+
+      // 5. Customer Order Creation & Live Order Tracking
       if (req.method === 'POST' && pathname === '/api/orders') {
+        const settings = await store.getSettings();
+        if (!settings.accepting_orders) {
+          sendJson(res, 403, { error: 'Online pre-orders are currently paused by the bakery owner. Please call or WhatsApp us.' });
+          return true;
+        }
+
         const body = await readJsonBody(req);
         const customer_name = String(body.customer_name || '').trim();
         const customer_phone = String(body.customer_phone || '').trim();
@@ -338,7 +405,7 @@ function createApiHandler(storeOrPromise) {
         return true;
       }
 
-      // 5. Admin Authentication & Order Management
+      // 6. Admin Authentication & Order Management
       if (req.method === 'POST' && pathname === '/api/admin/login') {
         const body = await readJsonBody(req);
         if (!verifyAdminPin(String(body.pin || ''))) {
@@ -397,7 +464,17 @@ function createApiHandler(storeOrPromise) {
         }
       }
 
-      // 6. Newsletter subscription
+      // 7. Newsletter subscription & Owner subscriber list
+      if (req.method === 'GET' && pathname === '/api/newsletter') {
+        if (!verifyAdminToken(req.headers.authorization)) {
+          sendJson(res, 401, { error: 'Unauthorized. Owner login required.' });
+          return true;
+        }
+        const subscribers = await store.listSubscribers();
+        sendJson(res, 200, { subscribers, count: subscribers.length });
+        return true;
+      }
+
       if (req.method === 'POST' && pathname === '/api/newsletter') {
         const body = await readJsonBody(req);
         const email = String(body.email || '').trim();

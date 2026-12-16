@@ -1,5 +1,5 @@
 const { MongoClient } = require('mongodb');
-const { INITIAL_MENU_ITEMS, INITIAL_REVIEWS } = require('./seed');
+const { INITIAL_MENU_ITEMS, INITIAL_REVIEWS, INITIAL_SETTINGS } = require('./seed');
 
 /**
  * Creates a MongoDB-backed data store matching the application's store contract.
@@ -16,6 +16,7 @@ async function createMongoStore(mongoUri, dbName = 'daily_crust_bakery') {
   const ordersCol = db.collection('orders');
   const reviewsCol = db.collection('reviews');
   const subsCol = db.collection('newsletter_subscribers');
+  const settingsCol = db.collection('store_settings');
   const countersCol = db.collection('counters');
 
   await Promise.all([
@@ -26,14 +27,21 @@ async function createMongoStore(mongoUri, dbName = 'daily_crust_bakery') {
     subsCol.createIndex({ email: 1 }, { unique: true })
   ]);
 
-  async function nextSequence(seqName, startFrom = 1) {
+  async function nextSequence(seqName, colForMax) {
+    const existingCounter = await countersCol.findOne({ _id: seqName });
+    if (!existingCounter && colForMax) {
+      const topDoc = await colForMax.find({}, { projection: { id: 1 } }).sort({ id: -1 }).limit(1).toArray();
+      const maxId = topDoc[0] && typeof topDoc[0].id === 'number' ? topDoc[0].id : 0;
+      if (maxId > 0) {
+        await countersCol.updateOne({ _id: seqName }, { $setOnInsert: { seq: maxId } }, { upsert: true });
+      }
+    }
     const res = await countersCol.findOneAndUpdate(
       { _id: seqName },
       { $inc: { seq: 1 } },
       { upsert: true, returnDocument: 'after' }
     );
-    const value = res && typeof res.seq === 'number' ? res.seq : startFrom;
-    return value;
+    return res && typeof res.seq === 'number' ? res.seq : 1;
   }
 
   function stripMongoId(doc) {
@@ -42,26 +50,35 @@ async function createMongoStore(mongoUri, dbName = 'daily_crust_bakery') {
     return rest;
   }
 
-  // Seed menu items if empty
   if ((await menuCol.countDocuments()) === 0) {
     const now = new Date().toISOString();
     const docs = [];
     for (const item of INITIAL_MENU_ITEMS) {
-      const id = await nextSequence('menu_items');
+      const id = await nextSequence('menu_items', menuCol);
       docs.push({ id, ...item, created_at: now });
     }
     if (docs.length > 0) await menuCol.insertMany(docs);
   }
 
-  // Seed reviews if empty
   if ((await reviewsCol.countDocuments()) === 0) {
     const now = new Date().toISOString();
     const docs = [];
     for (const rev of INITIAL_REVIEWS) {
-      const id = await nextSequence('reviews');
-      docs.push({ id, ...rev, created_at: now });
+      const id = await nextSequence('reviews', reviewsCol);
+      docs.push({
+        id,
+        owner_reply: '',
+        replied_at: '',
+        is_featured: 0,
+        ...rev,
+        created_at: now
+      });
     }
     if (docs.length > 0) await reviewsCol.insertMany(docs);
+  }
+
+  if ((await settingsCol.countDocuments({ _id: 'default' })) === 0) {
+    await settingsCol.insertOne({ _id: 'default', ...INITIAL_SETTINGS });
   }
 
   return {
@@ -88,7 +105,7 @@ async function createMongoStore(mongoUri, dbName = 'daily_crust_bakery') {
     },
 
     async createMenuItem(data) {
-      const id = await nextSequence('menu_items');
+      const id = await nextSequence('menu_items', menuCol);
       const doc = {
         id,
         name: data.name,
@@ -130,7 +147,7 @@ async function createMongoStore(mongoUri, dbName = 'daily_crust_bakery') {
     },
 
     async createOrder(data) {
-      const id = await nextSequence('orders');
+      const id = await nextSequence('orders', ordersCol);
       const now = new Date().toISOString();
       const doc = {
         id,
@@ -196,12 +213,17 @@ async function createMongoStore(mongoUri, dbName = 'daily_crust_bakery') {
     },
 
     async listReviews() {
-      const rows = await reviewsCol.find({}).sort({ id: -1 }).toArray();
-      return rows.map(stripMongoId);
+      const rows = await reviewsCol.find({}).sort({ is_featured: -1, id: -1 }).toArray();
+      return rows.map((r) => ({
+        owner_reply: '',
+        replied_at: '',
+        is_featured: 0,
+        ...stripMongoId(r)
+      }));
     },
 
     async createReview(data) {
-      const id = await nextSequence('reviews');
+      const id = await nextSequence('reviews', reviewsCol);
       const doc = {
         id,
         customer_name: data.customer_name,
@@ -209,10 +231,33 @@ async function createMongoStore(mongoUri, dbName = 'daily_crust_bakery') {
         rating: Number(data.rating),
         comment: data.comment,
         avatar_url: data.avatar_url,
+        owner_reply: '',
+        replied_at: '',
+        is_featured: 0,
         created_at: new Date().toISOString()
       };
       await reviewsCol.insertOne({ ...doc });
       return doc;
+    },
+
+    async updateReview(id, updates) {
+      const existing = stripMongoId(await reviewsCol.findOne({ id: Number(id) }));
+      if (!existing) return null;
+      const next = {};
+      if (updates.owner_reply !== undefined) {
+        next.owner_reply = String(updates.owner_reply).trim();
+        next.replied_at = next.owner_reply ? new Date().toISOString() : '';
+      }
+      if (updates.is_featured !== undefined) {
+        next.is_featured = updates.is_featured ? 1 : 0;
+      }
+      await reviewsCol.updateOne({ id: Number(id) }, { $set: next });
+      return stripMongoId(await reviewsCol.findOne({ id: Number(id) }));
+    },
+
+    async deleteReview(id) {
+      const res = await reviewsCol.deleteOne({ id: Number(id) });
+      return res.deletedCount > 0;
     },
 
     async subscribeNewsletter(email) {
@@ -221,7 +266,7 @@ async function createMongoStore(mongoUri, dbName = 'daily_crust_bakery') {
       if (existing) {
         return { alreadySubscribed: true, subscriber: stripMongoId(existing) };
       }
-      const id = await nextSequence('newsletter_subscribers');
+      const id = await nextSequence('newsletter_subscribers', subsCol);
       const doc = {
         id,
         email: normalized,
@@ -229,6 +274,33 @@ async function createMongoStore(mongoUri, dbName = 'daily_crust_bakery') {
       };
       await subsCol.insertOne({ ...doc });
       return { alreadySubscribed: false, subscriber: doc };
+    },
+
+    async listSubscribers() {
+      const rows = await subsCol.find({}).sort({ id: -1 }).toArray();
+      return rows.map(stripMongoId);
+    },
+
+    async getSettings() {
+      const doc = await settingsCol.findOne({ _id: 'default' });
+      return doc ? stripMongoId(doc) : { ...INITIAL_SETTINGS };
+    },
+
+    async updateSettings(updates) {
+      const current = await this.getSettings();
+      const next = {
+        announcement_text:
+          updates.announcement_text !== undefined ? String(updates.announcement_text).trim() : current.announcement_text,
+        announcement_enabled:
+          updates.announcement_enabled !== undefined ? (updates.announcement_enabled ? 1 : 0) : current.announcement_enabled,
+        accepting_orders:
+          updates.accepting_orders !== undefined ? (updates.accepting_orders ? 1 : 0) : current.accepting_orders,
+        daily_special_note:
+          updates.daily_special_note !== undefined ? String(updates.daily_special_note).trim() : current.daily_special_note,
+        updated_at: new Date().toISOString()
+      };
+      await settingsCol.updateOne({ _id: 'default' }, { $set: next }, { upsert: true });
+      return next;
     },
 
     async getStats() {
@@ -241,9 +313,7 @@ async function createMongoStore(mongoUri, dbName = 'daily_crust_bakery') {
       const totalRevenue = orders
         .filter((o) => o.status !== 'Cancelled')
         .reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
-      const pendingOrders = orders.filter((o) =>
-        ['Pending', 'Confirmed', 'Baking'].includes(o.status)
-      ).length;
+      const pendingOrders = orders.filter((o) => ['Pending', 'Confirmed', 'Baking'].includes(o.status)).length;
       return {
         totalOrders: orders.length,
         pendingOrders,

@@ -77,22 +77,49 @@ const INITIAL_REVIEWS = [
     role: 'Architect & Regular since 2021',
     rating: 5,
     comment: 'Hands down the best sourdough in Pune! The crust has that authentic European chew and caramelization. Their garlic herb cream cheese with warm sourdough is our Sunday ritual.',
-    avatar_url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80'
+    avatar_url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
+    owner_reply: 'Thank you so much Priya! Sunday mornings are always brighter with regulars like you.',
+    replied_at: '2026-12-01T09:00:00.000Z',
+    is_featured: 1
   },
   {
     customer_name: 'Rohan Kulkarni',
     role: 'Senior UI Engineer',
     rating: 5,
     comment: 'I work remotely from the cafe corner two days a week. High-speed Wi-Fi, peaceful music, and the almond croissant with a flat white makes deep work feel like a vacation.',
-    avatar_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80'
+    avatar_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
+    owner_reply: '',
+    replied_at: '',
+    is_featured: 0
   },
   {
     customer_name: 'Ananya Deshmukh',
     role: 'Food Blogger & Stylist',
     rating: 5,
     comment: 'Ordered their custom sourdough gift hamper for my sister’s birthday. The team even hand-wrote our message on kraft paper. Beautiful presentation and exquisite taste!',
-    avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'
+    avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+    owner_reply: '',
+    replied_at: '',
+    is_featured: 0
+  },
+  {
+    customer_name: 'Vikram Joshi',
+    role: 'Marathon Runner & Cafe Regular',
+    rating: 5,
+    comment: 'Their 18-hour citrus cold brew after a morning run on FC Road is unbeatable. Also love that the Country Boule has zero preservatives.',
+    avatar_url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
+    owner_reply: '',
+    replied_at: '',
+    is_featured: 0
   }
 ];
 
-module.exports = { INITIAL_MENU_ITEMS, INITIAL_REVIEWS };
+const INITIAL_SETTINGS = {
+  announcement_text: '🔥 Morning Sourdough & Croissant batch out at 7:30 AM · Pre-order online for pickup!',
+  announcement_enabled: 1,
+  accepting_orders: 1,
+  daily_special_note: "Chef's Special: Rosemary Olive Focaccia + Velvet Flat White Combo",
+  updated_at: '2026-12-01T08:00:00.000Z'
+};
+
+module.exports = { INITIAL_MENU_ITEMS, INITIAL_REVIEWS, INITIAL_SETTINGS };

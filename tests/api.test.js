@@ -118,7 +118,7 @@ describe('The Daily Crust Full-Stack API', () => {
     const getRes = await fetch(`${baseUrl}/api/reviews`);
     assert.equal(getRes.status, 200);
     const data = await getRes.json();
-    assert.equal(data.count, 4);
+    assert.equal(data.count, 5);
     assert.equal(data.averageRating, 4.8);
   });
 

@@ -244,6 +244,64 @@
         <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Dashboard</button>
         <div id="loginError" class="msg-error"></div>
       </form>
+      <!-- Reviews & Owner Replies Tab -->
+      <div id="reviewsTab" class="panel" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+          <h2 style="font-size:1.2rem;">Customer Reviews & Owner Replies</h2>
+          <button type="button" class="btn btn-outline" id="refreshReviewsBtn">↻ Refresh Reviews</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Rating & Comment</th>
+                <th>Owner Reply</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reviewsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Store Settings & Newsletter Subscribers Tab -->
+      <div id="settingsTab" style="display:none;">
+        <div class="panel">
+          <h2 style="font-size:1.15rem;margin-bottom:12px;">Live Storefront Controls (Owner)</h2>
+          <form id="settingsForm">
+            <div style="margin-bottom:12px;">
+              <label style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:6px;" for="settingAnnouncement">
+                Top Announcement Banner Text
+              </label>
+              <input type="text" id="settingAnnouncement" class="form-control"
+                placeholder="e.g. 🔥 Morning Sourdough batch out at 7:30 AM!" />
+            </div>
+            <div style="margin-bottom:12px;">
+              <label style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:6px;" for="settingSpecial">
+                Today's Chef Special Pill (Shown in Menu Header)
+              </label>
+              <input type="text" id="settingSpecial" class="form-control"
+                placeholder="e.g. Chef's Special: Rosemary Olive Focaccia + Flat White Combo" />
+            </div>
+            <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer;">
+                <input type="checkbox" id="settingBannerEnabled" /> Show Announcement Banner
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer;">
+                <input type="checkbox" id="settingAcceptingOrders" /> Accept Online Pre-Orders
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Storefront Settings</button>
+            <div id="settingsMsg"></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2 style="font-size:1.15rem;margin-bottom:12px;">Fresh-Bake Alert Subscribers</h2>
+          <div id="subscribersList" style="font-size:0.88rem;color:var(--muted);">Loading subscribers...</div>
+        </div>
+      </div>
     </section>
 
     <!-- Dashboard View -->
@@ -253,6 +311,8 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="ordersTab">📦 Orders & Reservations</button>
         <button class="tab-btn" data-tab="menuTab">🥐 Menu & Stock Manager</button>
+        <button class="tab-btn" data-tab="reviewsTab">⭐ Reviews & Owner Replies</button>
+        <button class="tab-btn" data-tab="settingsTab">⚙️ Store Settings & Alerts</button>
       </div>
 
       <!-- Orders Tab -->
@@ -270,6 +330,7 @@
               <option value="Cancelled">Cancelled</option>
             </select>
             <button type="button" class="btn btn-outline" id="refreshOrdersBtn">↻ Refresh</button>
+            <button type="button" class="btn btn-outline" id="exportCsvBtn">⬇ Export CSV</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -332,6 +393,64 @@
           </div>
         </div>
       </div>
+      <!-- Reviews & Owner Replies Tab -->
+      <div id="reviewsTab" class="panel" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+          <h2 style="font-size:1.2rem;">Customer Reviews & Owner Replies</h2>
+          <button type="button" class="btn btn-outline" id="refreshReviewsBtn">↻ Refresh Reviews</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Rating & Comment</th>
+                <th>Owner Reply</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reviewsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Store Settings & Newsletter Subscribers Tab -->
+      <div id="settingsTab" style="display:none;">
+        <div class="panel">
+          <h2 style="font-size:1.15rem;margin-bottom:12px;">Live Storefront Controls (Owner)</h2>
+          <form id="settingsForm">
+            <div style="margin-bottom:12px;">
+              <label style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:6px;" for="settingAnnouncement">
+                Top Announcement Banner Text
+              </label>
+              <input type="text" id="settingAnnouncement" class="form-control"
+                placeholder="e.g. 🔥 Morning Sourdough batch out at 7:30 AM!" />
+            </div>
+            <div style="margin-bottom:12px;">
+              <label style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:6px;" for="settingSpecial">
+                Today's Chef Special Pill (Shown in Menu Header)
+              </label>
+              <input type="text" id="settingSpecial" class="form-control"
+                placeholder="e.g. Chef's Special: Rosemary Olive Focaccia + Flat White Combo" />
+            </div>
+            <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer;">
+                <input type="checkbox" id="settingBannerEnabled" /> Show Announcement Banner
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer;">
+                <input type="checkbox" id="settingAcceptingOrders" /> Accept Online Pre-Orders
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Storefront Settings</button>
+            <div id="settingsMsg"></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2 style="font-size:1.15rem;margin-bottom:12px;">Fresh-Bake Alert Subscribers</h2>
+          <div id="subscribersList" style="font-size:0.88rem;color:var(--muted);">Loading subscribers...</div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -375,6 +494,8 @@
       document.getElementById('logoutBtn').style.display = 'inline-flex';
       loadOrdersAndStats();
       loadMenuManager();
+      loadReviewsManager();
+      loadSettingsAndSubscribers();
     }
 
     function logout() {
@@ -414,21 +535,25 @@
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         const target = btn.getAttribute('data-tab');
-        document.getElementById('ordersTab').style.display = target === 'ordersTab' ? 'block' : 'none';
-        document.getElementById('menuTab').style.display = target === 'menuTab' ? 'block' : 'none';
+        ['ordersTab', 'menuTab', 'reviewsTab', 'settingsTab'].forEach((id) => {
+          document.getElementById(id).style.display = target === id ? 'block' : 'none';
+        });
       });
     });
+
+    let latestOrdersCache = [];
 
     async function loadOrdersAndStats() {
       const status = document.getElementById('statusFilter').value;
       const data = await apiFetch(`/api/orders?status=${encodeURIComponent(status)}`);
+      latestOrdersCache = data.orders || [];
       const s = data.stats;
 
       document.getElementById('statsGrid').innerHTML = `
         <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value">${s.totalOrders}</div></div>
         <div class="stat-card"><div class="stat-label">Active Queue</div><div class="stat-value" style="color:var(--brand);">${s.pendingOrders}</div></div>
         <div class="stat-card"><div class="stat-label">Order Revenue</div><div class="stat-value">₹${s.totalRevenue}</div></div>
-        <div class="stat-card"><div class="stat-label">Menu In Stock</div><div class="stat-value">${s.inStockCount} / ${s.menuCount}</div></div>
+        <div class="stat-card"><div class="stat-label">Reviews / Subscribers</div><div class="stat-value">${s.reviewCount} / ${s.subscriberCount || 0}</div></div>
       `;
 
       const tbody = document.getElementById('ordersTableBody');
@@ -480,6 +605,127 @@
 
     document.getElementById('statusFilter').addEventListener('change', loadOrdersAndStats);
     document.getElementById('refreshOrdersBtn').addEventListener('click', loadOrdersAndStats);
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      if (!latestOrdersCache.length) return;
+      const headers = ['Order Code', 'Customer', 'Phone', 'Type', 'Date', 'Total (INR)', 'Status', 'Notes'];
+      const rows = latestOrdersCache.map((o) =>
+        [o.order_code, o.customer_name, o.customer_phone, o.inquiry_type, o.reserve_date, o.total_amount || 0, o.status, o.notes || '']
+          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+          .join(',')
+      );
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily-crust-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Reviews Manager (Owner Reply, Feature, Delete)
+    async function loadReviewsManager() {
+      const data = await apiFetch('/api/reviews');
+      const tbody = document.getElementById('reviewsTableBody');
+      if (!data.reviews.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px;">No reviews yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = data.reviews
+        .map(
+          (r) => `
+          <tr>
+            <td><b>${escapeHtml(r.customer_name)}</b><br/><small style="color:var(--muted);">${escapeHtml(r.role || '')}</small></td>
+            <td>
+              <div style="color:#f59e0b;font-weight:700;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+              <div style="font-size:0.84rem;margin-top:4px;">"${escapeHtml(r.comment)}"</div>
+            </td>
+            <td style="min-width:220px;">
+              <input type="text" id="replyInput-${r.id}" class="form-control" style="margin-bottom:6px;font-size:0.82rem;"
+                value="${escapeHtml(r.owner_reply || '')}" placeholder="Write owner reply..." />
+              <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.76rem;"
+                onclick="saveOwnerReply(${r.id})">Save Reply</button>
+            </td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:0.76rem;"
+                  onclick="toggleFeaturedReview(${r.id}, ${r.is_featured ? 'false' : 'true'})">
+                  ${r.is_featured ? '★ Featured' : '☆ Feature'}
+                </button>
+                <button type="button" class="btn btn-danger" onclick="deleteReview(${r.id})">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    async function saveOwnerReply(id) {
+      const reply = document.getElementById(`replyInput-${id}`).value.trim();
+      await apiFetch(`/api/reviews/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ owner_reply: reply })
+      });
+      await loadReviewsManager();
+    }
+
+    async function toggleFeaturedReview(id, isFeatured) {
+      await apiFetch(`/api/reviews/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ is_featured: isFeatured })
+      });
+      await loadReviewsManager();
+    }
+
+    async function deleteReview(id) {
+      await apiFetch(`/api/reviews/${id}`, { method: 'DELETE' });
+      await loadReviewsManager();
+      await loadOrdersAndStats();
+    }
+
+    document.getElementById('refreshReviewsBtn').addEventListener('click', loadReviewsManager);
+
+    // Store Settings & Subscribers
+    async function loadSettingsAndSubscribers() {
+      const [{ settings }, subsData] = await Promise.all([apiFetch('/api/settings'), apiFetch('/api/newsletter')]);
+      if (settings) {
+        document.getElementById('settingAnnouncement').value = settings.announcement_text || '';
+        document.getElementById('settingSpecial').value = settings.daily_special_note || '';
+        document.getElementById('settingBannerEnabled').checked = Boolean(settings.announcement_enabled);
+        document.getElementById('settingAcceptingOrders').checked = Boolean(settings.accepting_orders);
+      }
+      const subsEl = document.getElementById('subscribersList');
+      if (!subsData.subscribers || subsData.subscribers.length === 0) {
+        subsEl.textContent = 'No newsletter subscribers yet.';
+      } else {
+        subsEl.innerHTML = subsData.subscribers
+          .map((s) => `<span class="badge" style="margin:3px;">${escapeHtml(s.email)}</span>`)
+          .join('');
+      }
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('settingsMsg');
+      msgEl.className = '';
+      try {
+        await apiFetch('/api/settings', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            announcement_text: document.getElementById('settingAnnouncement').value.trim(),
+            daily_special_note: document.getElementById('settingSpecial').value.trim(),
+            announcement_enabled: document.getElementById('settingBannerEnabled').checked,
+            accepting_orders: document.getElementById('settingAcceptingOrders').checked
+          })
+        });
+        msgEl.className = 'msg-ok';
+        msgEl.textContent = 'Storefront settings updated live!';
+      } catch (err) {
+        msgEl.className = 'msg-error';
+        msgEl.textContent = err.message;
+      }
+    });
 
     // Menu Manager
     async function loadMenuManager() {

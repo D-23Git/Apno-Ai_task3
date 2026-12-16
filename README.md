@@ -8,8 +8,9 @@
 ## 🔗 Quick Links
 
 * 🌐 **Live Website URL:** [https://apnoaitask3.vercel.app/](https://apnoaitask3.vercel.app/)
-* 🛠️ **Staff Admin Dashboard:** `/admin` (or `http://localhost:3000/admin`, Demo PIN: `bakery2026`)
-* 💻 **GitHub Repository:** [https://github.com/D-23Git/Apno-Ai_Task3](https://github.com/D-23Git/Apno-Ai_Task3)
+* 🛠️ **Staff Admin Dashboard:** [https://apnoaitask3.vercel.app/admin](https://apnoaitask3.vercel.app/admin) (Demo PIN: `bakery2026`)
+* ❤️ **Live API Health & Database:** [https://apnoaitask3.vercel.app/api/health](https://apnoaitask3.vercel.app/api/health) (MongoDB Atlas Cloud)
+* 💻 **GitHub Repository:** [https://github.com/D-23Git/Apno-Ai_task3](https://github.com/D-23Git/Apno-Ai_task3)
 * 👩‍💻 **Student Developer:** **Dnyaneshwari Badhe** (ApnoAI Web Development Intern)
 
 ---

@@ -1,7 +1,7 @@
 # 🥖 The Daily Crust — Full-Stack Artisan Bakery & Specialty Cafe
 
 > **ApnoAI Web Development Internship — Task 3: Project First Client (Full-Stack Edition)**  
-> A real, production-ready commercial web application built for an artisan bakery & specialty cafe, featuring a **Node.js + SQLite REST API backend**, **live order tracking**, **interactive pre-order cart**, **live customer reviews**, and a **Staff Admin Dashboard**.
+> A real, production-ready commercial web application built for an artisan bakery & specialty cafe, featuring a **Node.js + MongoDB / SQLite REST API backend**, **live order tracking**, **interactive pre-order cart**, **live customer reviews**, and a **Staff Admin Dashboard**.
 
 ---
 
@@ -26,10 +26,12 @@ Task3/
 ├── api/
 │   └── index.js        # Vercel Serverless Function entrypoint
 ├── backend/
-│   ├── db.js           # Built-in SQLite database (node:sqlite) with JSON fallback
+│   ├── db.js           # Unified DB adapter (MongoDB Atlas + SQLite + JSON fallback)
+│   ├── mongo-store.js  # Official MongoDB driver CRUD & sequence adapter
 │   ├── router.js       # REST API endpoints & validation
 │   ├── auth.js         # HMAC-SHA256 signed staff authentication tokens
 │   └── seed.js         # Initial bakery menu & customer reviews seed data
+├── .env.example        # Environment config template (MONGODB_URI, ADMIN_PIN)
 ├── data/               # Auto-created local SQLite database (bakery.db)
 └── tests/
     └── api.test.js     # Automated end-to-end REST API test suite
@@ -41,7 +43,7 @@ Task3/
 
 | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/health` | Public | Server health, database engine (`sqlite`/`json`), and live stats |
+| `GET` | `/api/health` | Public | Server health, database engine (`mongodb`/`sqlite`/`json`), and live stats |
 | `GET` | `/api/menu` | Public | Fetch menu items (supports `?category=` and `?search=`) |
 | `POST` | `/api/menu` | Staff | Add a new bakery/cafe item to the live menu |
 | `PATCH` | `/api/menu/:id` | Staff | Toggle `In Stock` / `Sold Out` or update price |
@@ -60,19 +62,24 @@ Task3/
 
 ## 💻 How to Run Locally
 
-No `npm install` required (uses built-in Node.js modules + native `node:sqlite`):
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-1. **Start the full-stack server:**
+2. **(Optional) Connect Cloud MongoDB Atlas:**
+   Copy `.env.example` to `.env` and set your `MONGODB_URI`. If `MONGODB_URI` is left blank, the server automatically uses the built-in local **SQLite** database (`data/bakery.db`).
+
+3. **Start the full-stack server:**
    ```bash
    npm start
    ```
-   *(or `node server.js`)*
 
-2. **Open in your browser:**
+4. **Open in your browser:**
    * **Customer Storefront:** `http://localhost:3000/`
    * **Staff Admin Dashboard:** `http://localhost:3000/admin` (PIN: `bakery2026`)
 
-3. **Run automated backend tests:**
+5. **Run automated backend tests:**
    ```bash
    npm test
    ```

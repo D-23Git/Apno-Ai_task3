@@ -1,18 +1,20 @@
 const { createStore } = require('../backend/db');
 const { createApiHandler } = require('../backend/router');
 
-// Reuse database store across warm Vercel serverless invocations
-let cachedHandler = null;
+let storePromise = null;
 
-function getHandler() {
-  if (!cachedHandler) {
-    const store = createStore();
-    cachedHandler = createApiHandler(store);
+function getStore() {
+  if (!storePromise) {
+    storePromise = createStore().catch((err) => {
+      storePromise = null;
+      throw err;
+    });
   }
-  return cachedHandler;
+  return storePromise;
 }
 
+const handleApi = createApiHandler(getStore);
+
 module.exports = async function handler(req, res) {
-  const apiHandler = getHandler();
-  return apiHandler(req, res);
+  return handleApi(req, res);
 };

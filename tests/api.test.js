@@ -12,6 +12,7 @@ let createdMenuId;
 describe('The Daily Crust Full-Stack API', () => {
   before(async () => {
     server = createAppServer({ inMemory: true });
+    await server.getStore();
     await new Promise((resolve) => {
       server.listen(0, '127.0.0.1', () => {
         const addr = server.address();
@@ -23,7 +24,8 @@ describe('The Daily Crust Full-Stack API', () => {
 
   after(async () => {
     if (server) {
-      server.store.close();
+      const store = await server.getStore();
+      await store.close();
       await new Promise((resolve) => server.close(resolve));
     }
   });
@@ -74,8 +76,8 @@ describe('The Daily Crust Full-Stack API', () => {
         reserve_date: '2026-12-20',
         notes: 'Please slice the sourdough loaf',
         items: [
-          { id: 1, qty: 2 }, // 2 * 280 = 560
-          { id: 2, qty: 1 }  // 1 * 160 = 160
+          { id: 1, qty: 2 },
+          { id: 2, qty: 1 }
         ]
       })
     });

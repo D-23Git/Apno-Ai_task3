@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { INITIAL_MENU_ITEMS, INITIAL_REVIEWS } = require('./seed');
+const { createMongoStore } = require('./mongo-store');
 
 const VALID_ORDER_STATUSES = ['Pending', 'Confirmed', 'Baking', 'Ready', 'Completed', 'Cancelled'];
 
@@ -27,10 +28,19 @@ function resolveDataDir(customDir) {
 }
 
 /**
- * Creates a database store backed by Node's built-in node:sqlite (DatabaseSync)
- * when available, or a persistent JSON store fallback for older Node runtimes.
+ * Creates an async database store:
+ * 1. MongoDB (when MONGODB_URI is provided)
+ * 2. Built-in node:sqlite (local SQL fallback)
+ * 3. JSON file (serverless fallback if node:sqlite is unavailable)
  */
-function createStore(options = {}) {
+async function createStore(options = {}) {
+  const mongoUri = options.mongoUri !== undefined ? options.mongoUri : process.env.MONGODB_URI;
+  const mongoDbName = options.mongoDbName || process.env.MONGODB_DB_NAME || 'daily_crust_bakery';
+
+  if (mongoUri && mongoUri.trim() && !options.inMemory) {
+    return createMongoStore(mongoUri.trim(), mongoDbName);
+  }
+
   const dataDir = options.inMemory ? null : resolveDataDir(options.dataDir);
   let sqliteMod = null;
   try {
@@ -101,7 +111,6 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
     );
   `);
 
-  // Seed initial menu items if empty
   const menuCount = db.prepare('SELECT COUNT(*) AS count FROM menu_items').get().count;
   if (menuCount === 0) {
     const insertMenu = db.prepare(`
@@ -125,7 +134,6 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
     }
   }
 
-  // Seed initial reviews if empty
   const reviewCount = db.prepare('SELECT COUNT(*) AS count FROM reviews').get().count;
   if (reviewCount === 0) {
     const insertReview = db.prepare(`
@@ -154,7 +162,7 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
   return {
     engine: 'sqlite',
 
-    listMenu({ category, search } = {}) {
+    async listMenu({ category, search } = {}) {
       let sql = 'SELECT * FROM menu_items WHERE 1=1';
       const params = [];
       if (category && category !== 'all') {
@@ -170,11 +178,11 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
       return db.prepare(sql).all(...params).map(normalizeRow);
     },
 
-    getMenuItemById(id) {
+    async getMenuItemById(id) {
       return normalizeRow(db.prepare('SELECT * FROM menu_items WHERE id = ?').get(Number(id)));
     },
 
-    createMenuItem(data) {
+    async createMenuItem(data) {
       const now = new Date().toISOString();
       const res = db.prepare(`
         INSERT INTO menu_items (name, category, price, unit_info, tag, description, image_url, in_stock, stock_count, created_at)
@@ -194,8 +202,8 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
       return this.getMenuItemById(res.lastInsertRowid);
     },
 
-    updateMenuItem(id, updates) {
-      const existing = this.getMenuItemById(id);
+    async updateMenuItem(id, updates) {
+      const existing = await this.getMenuItemById(id);
       if (!existing) return null;
       const merged = {
         name: updates.name ?? existing.name,
@@ -227,12 +235,12 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
       return this.getMenuItemById(id);
     },
 
-    deleteMenuItem(id) {
+    async deleteMenuItem(id) {
       const res = db.prepare('DELETE FROM menu_items WHERE id = ?').run(Number(id));
       return res.changes > 0;
     },
 
-    createOrder(data) {
+    async createOrder(data) {
       const now = new Date().toISOString();
       const res = db.prepare(`
         INSERT INTO orders (order_code, customer_name, customer_phone, customer_email, inquiry_type, reserve_date, items_json, total_amount, notes, status, created_at, updated_at)
@@ -253,11 +261,11 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
       return this.getOrderById(res.lastInsertRowid);
     },
 
-    getOrderById(id) {
+    async getOrderById(id) {
       return normalizeOrder(db.prepare('SELECT * FROM orders WHERE id = ?').get(Number(id)));
     },
 
-    listOrders({ status } = {}) {
+    async listOrders({ status } = {}) {
       let sql = 'SELECT * FROM orders';
       const params = [];
       if (status && status !== 'All') {
@@ -268,7 +276,7 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
       return db.prepare(sql).all(...params).map(normalizeOrder);
     },
 
-    findOrders({ code, phone } = {}) {
+    async findOrders({ code, phone } = {}) {
       if (code) {
         const row = db.prepare('SELECT * FROM orders WHERE UPPER(order_code) = UPPER(?)').get(code.trim());
         return row ? [normalizeOrder(row)] : [];
@@ -285,24 +293,24 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
       return [];
     },
 
-    updateOrderStatus(id, status) {
-      const existing = this.getOrderById(id);
+    async updateOrderStatus(id, status) {
+      const existing = await this.getOrderById(id);
       if (!existing) return null;
       const now = new Date().toISOString();
       db.prepare('UPDATE orders SET status = ?, updated_at = ? WHERE id = ?').run(status, now, Number(id));
       return this.getOrderById(id);
     },
 
-    deleteOrder(id) {
+    async deleteOrder(id) {
       const res = db.prepare('DELETE FROM orders WHERE id = ?').run(Number(id));
       return res.changes > 0;
     },
 
-    listReviews() {
+    async listReviews() {
       return db.prepare('SELECT * FROM reviews ORDER BY id DESC').all().map(normalizeRow);
     },
 
-    createReview(data) {
+    async createReview(data) {
       const now = new Date().toISOString();
       const res = db.prepare(`
         INSERT INTO reviews (customer_name, role, rating, comment, avatar_url, created_at)
@@ -318,7 +326,7 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
       return normalizeRow(db.prepare('SELECT * FROM reviews WHERE id = ?').get(res.lastInsertRowid));
     },
 
-    subscribeNewsletter(email) {
+    async subscribeNewsletter(email) {
       const now = new Date().toISOString();
       const existing = db.prepare('SELECT * FROM newsletter_subscribers WHERE LOWER(email) = LOWER(?)').get(email);
       if (existing) {
@@ -331,14 +339,14 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
       };
     },
 
-    getStats() {
-      const orders = this.listOrders();
-      const menu = this.listMenu();
-      const reviews = this.listReviews();
+    async getStats() {
+      const orders = await this.listOrders();
+      const menu = await this.listMenu();
+      const reviews = await this.listReviews();
       const totalRevenue = orders
         .filter((o) => o.status !== 'Cancelled')
         .reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
-      const pendingOrders = orders.filter((o) => o.status === 'Pending' || o.status === 'Confirmed' || o.status === 'Baking').length;
+      const pendingOrders = orders.filter((o) => ['Pending', 'Confirmed', 'Baking'].includes(o.status)).length;
       const subscriberCount = db.prepare('SELECT COUNT(*) AS c FROM newsletter_subscribers').get().c;
       return {
         totalOrders: orders.length,
@@ -351,14 +359,14 @@ function createSqliteStore(DatabaseSync, dataDir, inMemory) {
       };
     },
 
-    close() {
+    async close() {
       db.close();
     }
   };
 }
 
 /**
- * JSON file fallback store for environments without node:sqlite (e.g., Node 20 serverless).
+ * JSON file fallback store for environments without MongoDB or node:sqlite.
  */
 function createJsonStore(dataDir, inMemory) {
   const filePath = inMemory ? null : path.join(dataDir, 'bakery.json');
@@ -376,7 +384,7 @@ function createJsonStore(dataDir, inMemory) {
     try {
       state = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     } catch {
-      // Keep default state if corrupted
+      // Keep default state
     }
   }
 
@@ -406,7 +414,7 @@ function createJsonStore(dataDir, inMemory) {
   return {
     engine: 'json',
 
-    listMenu({ category, search } = {}) {
+    async listMenu({ category, search } = {}) {
       return state.menu_items.filter((m) => {
         if (category && category !== 'all' && m.category !== category) return false;
         if (search) {
@@ -417,11 +425,11 @@ function createJsonStore(dataDir, inMemory) {
       });
     },
 
-    getMenuItemById(id) {
+    async getMenuItemById(id) {
       return state.menu_items.find((m) => m.id === Number(id)) || null;
     },
 
-    createMenuItem(data) {
+    async createMenuItem(data) {
       const item = {
         id: state.nextIds.menu++,
         name: data.name,
@@ -440,7 +448,7 @@ function createJsonStore(dataDir, inMemory) {
       return item;
     },
 
-    updateMenuItem(id, updates) {
+    async updateMenuItem(id, updates) {
       const idx = state.menu_items.findIndex((m) => m.id === Number(id));
       if (idx === -1) return null;
       const existing = state.menu_items[idx];
@@ -455,14 +463,14 @@ function createJsonStore(dataDir, inMemory) {
       return state.menu_items[idx];
     },
 
-    deleteMenuItem(id) {
+    async deleteMenuItem(id) {
       const before = state.menu_items.length;
       state.menu_items = state.menu_items.filter((m) => m.id !== Number(id));
       persist();
       return state.menu_items.length < before;
     },
 
-    createOrder(data) {
+    async createOrder(data) {
       const timestamp = new Date().toISOString();
       const order = {
         id: state.nextIds.orders++,
@@ -484,18 +492,18 @@ function createJsonStore(dataDir, inMemory) {
       return order;
     },
 
-    getOrderById(id) {
+    async getOrderById(id) {
       return state.orders.find((o) => o.id === Number(id)) || null;
     },
 
-    listOrders({ status } = {}) {
+    async listOrders({ status } = {}) {
       if (status && status !== 'All') {
         return state.orders.filter((o) => o.status === status);
       }
       return [...state.orders];
     },
 
-    findOrders({ code, phone } = {}) {
+    async findOrders({ code, phone } = {}) {
       if (code) {
         const target = code.trim().toUpperCase();
         return state.orders.filter((o) => o.order_code.toUpperCase() === target);
@@ -508,8 +516,8 @@ function createJsonStore(dataDir, inMemory) {
       return [];
     },
 
-    updateOrderStatus(id, status) {
-      const order = this.getOrderById(id);
+    async updateOrderStatus(id, status) {
+      const order = await this.getOrderById(id);
       if (!order) return null;
       order.status = status;
       order.updated_at = new Date().toISOString();
@@ -517,18 +525,18 @@ function createJsonStore(dataDir, inMemory) {
       return order;
     },
 
-    deleteOrder(id) {
+    async deleteOrder(id) {
       const before = state.orders.length;
       state.orders = state.orders.filter((o) => o.id !== Number(id));
       persist();
       return state.orders.length < before;
     },
 
-    listReviews() {
+    async listReviews() {
       return [...state.reviews].sort((a, b) => b.id - a.id);
     },
 
-    createReview(data) {
+    async createReview(data) {
       const review = {
         id: state.nextIds.reviews++,
         customer_name: data.customer_name,
@@ -543,7 +551,7 @@ function createJsonStore(dataDir, inMemory) {
       return review;
     },
 
-    subscribeNewsletter(email) {
+    async subscribeNewsletter(email) {
       const existing = state.newsletter_subscribers.find((s) => s.email.toLowerCase() === email.toLowerCase());
       if (existing) return { alreadySubscribed: true, subscriber: existing };
       const sub = {
@@ -556,7 +564,7 @@ function createJsonStore(dataDir, inMemory) {
       return { alreadySubscribed: false, subscriber: sub };
     },
 
-    getStats() {
+    async getStats() {
       const totalRevenue = state.orders
         .filter((o) => o.status !== 'Cancelled')
         .reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
@@ -572,7 +580,7 @@ function createJsonStore(dataDir, inMemory) {
       };
     },
 
-    close() {}
+    async close() {}
   };
 }
 

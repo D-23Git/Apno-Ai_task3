@@ -4,6 +4,31 @@ const path = require('path');
 const { createStore } = require('./backend/db');
 const { createApiHandler } = require('./backend/router');
 
+/**
+ * Loads key=value pairs from .env if present (without overriding existing env vars).
+ */
+function loadLocalEnv() {
+  const envPath = path.join(__dirname, '.env');
+  if (!fs.existsSync(envPath)) return;
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eqIdx = trimmed.indexOf('=');
+    if (eqIdx === -1) continue;
+    const key = trimmed.slice(0, eqIdx).trim();
+    let val = trimmed.slice(eqIdx + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (key && process.env[key] === undefined) {
+      process.env[key] = val;
+    }
+  }
+}
+
+loadLocalEnv();
+
 const PORT = Number(process.env.PORT) || 3000;
 const PUBLIC_ROOT = __dirname;
 
@@ -19,12 +44,21 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-// Block direct HTTP access to backend internals and database files
-const BLOCKED_PREFIXES = ['/backend', '/data', '/tests', '/api', '/package.json', '/server.js'];
+const BLOCKED_PREFIXES = ['/backend', '/data', '/tests', '/api', '/package.json', '/package-lock.json', '/server.js', '/.env'];
 
 function createAppServer(options = {}) {
-  const store = createStore(options);
-  const handleApi = createApiHandler(store);
+  let storePromise = null;
+  const getStore = () => {
+    if (!storePromise) {
+      storePromise = createStore(options).catch((err) => {
+        storePromise = null;
+        throw err;
+      });
+    }
+    return storePromise;
+  };
+
+  const handleApi = createApiHandler(getStore);
 
   const server = http.createServer(async (req, res) => {
     try {
@@ -67,16 +101,21 @@ function createAppServer(options = {}) {
     }
   });
 
-  server.store = store;
+  server.getStore = getStore;
   return server;
 }
 
 if (require.main === module) {
   const server = createAppServer();
-  server.listen(PORT, () => {
+  server.listen(PORT, async () => {
     console.log(`The Daily Crust Full-Stack Server running at http://localhost:${PORT}/`);
     console.log(`Staff Admin Dashboard available at http://localhost:${PORT}/admin`);
-    console.log(`Database engine: ${server.store.engine.toUpperCase()}`);
+    try {
+      const store = await server.getStore();
+      console.log(`Database engine: ${store.engine.toUpperCase()}`);
+    } catch (err) {
+      console.error('Database initialization warning:', err.message);
+    }
   });
 }
 

@@ -52,11 +52,12 @@ function readJsonBody(req) {
   });
 }
 
-function generateOrderCode(store) {
+async function generateOrderCode(store) {
   for (let i = 0; i < 6; i++) {
     const num = crypto.randomInt(1000, 9999);
     const code = `TDC-${num}`;
-    if (store.findOrders({ code }).length === 0) {
+    const existing = await store.findOrders({ code });
+    if (existing.length === 0) {
       return code;
     }
   }
@@ -73,13 +74,12 @@ function isValidEmail(email) {
 }
 
 /**
- * Handles all /api/* HTTP requests against the provided store instance.
+ * Handles all /api/* HTTP requests against an async store provider.
  */
-function createApiHandler(store) {
+function createApiHandler(storeOrPromise) {
   const startedAt = Date.now();
 
   return async function handleApiRequest(req, res) {
-    // Handle CORS preflight
     if (req.method === 'OPTIONS') {
       res.writeHead(204, {
         'Access-Control-Allow-Origin': '*',
@@ -98,9 +98,11 @@ function createApiHandler(store) {
     }
 
     try {
+      const store = typeof storeOrPromise === 'function' ? await storeOrPromise() : await storeOrPromise;
+
       // 1. Health check
       if (req.method === 'GET' && pathname === '/api/health') {
-        const stats = store.getStats();
+        const stats = await store.getStats();
         sendJson(res, 200, {
           ok: true,
           service: 'The Daily Crust API',
@@ -115,7 +117,7 @@ function createApiHandler(store) {
       if (req.method === 'GET' && pathname === '/api/menu') {
         const category = urlObj.searchParams.get('category') || 'all';
         const search = urlObj.searchParams.get('search') || '';
-        const items = store.listMenu({ category, search });
+        const items = await store.listMenu({ category, search });
         sendJson(res, 200, { items, count: items.length });
         return true;
       }
@@ -138,7 +140,7 @@ function createApiHandler(store) {
           return true;
         }
 
-        const item = store.createMenuItem({
+        const item = await store.createMenuItem({
           name,
           category,
           price: Math.round(price),
@@ -173,7 +175,7 @@ function createApiHandler(store) {
             sendJson(res, 400, { error: 'Invalid category.' });
             return true;
           }
-          const updated = store.updateMenuItem(id, body);
+          const updated = await store.updateMenuItem(id, body);
           if (!updated) {
             sendJson(res, 404, { error: 'Menu item not found.' });
             return true;
@@ -183,7 +185,7 @@ function createApiHandler(store) {
         }
 
         if (req.method === 'DELETE') {
-          const deleted = store.deleteMenuItem(id);
+          const deleted = await store.deleteMenuItem(id);
           if (!deleted) {
             sendJson(res, 404, { error: 'Menu item not found.' });
             return true;
@@ -195,7 +197,7 @@ function createApiHandler(store) {
 
       // 3. Reviews endpoints
       if (req.method === 'GET' && pathname === '/api/reviews') {
-        const reviews = store.listReviews();
+        const reviews = await store.listReviews();
         const avgRating =
           reviews.length > 0
             ? Number((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1))
@@ -219,7 +221,7 @@ function createApiHandler(store) {
         }
 
         const avatar_url = DEFAULT_AVATARS[crypto.randomInt(0, DEFAULT_AVATARS.length)];
-        const review = store.createReview({
+        const review = await store.createReview({
           customer_name: customer_name.slice(0, 80),
           role: role || 'Verified Customer',
           rating,
@@ -258,8 +260,7 @@ function createApiHandler(store) {
           return true;
         }
 
-        // Authoritative server-side price & item resolution
-        const catalog = store.listMenu();
+        const catalog = await store.listMenu();
         const verifiedItems = [];
         let total_amount = 0;
 
@@ -285,8 +286,8 @@ function createApiHandler(store) {
           }
         }
 
-        const order_code = generateOrderCode(store);
-        const order = store.createOrder({
+        const order_code = await generateOrderCode(store);
+        const order = await store.createOrder({
           order_code,
           customer_name: customer_name.slice(0, 100),
           customer_phone: customer_phone.slice(0, 25),
@@ -314,7 +315,8 @@ function createApiHandler(store) {
           return true;
         }
 
-        const matches = store.findOrders({ code, phone }).map((o) => ({
+        const found = await store.findOrders({ code, phone });
+        const matches = found.map((o) => ({
           order_code: o.order_code,
           customer_name: o.customer_name,
           inquiry_type: o.inquiry_type,
@@ -354,8 +356,7 @@ function createApiHandler(store) {
           return true;
         }
         const status = urlObj.searchParams.get('status') || 'All';
-        const orders = store.listOrders({ status });
-        const stats = store.getStats();
+        const [orders, stats] = await Promise.all([store.listOrders({ status }), store.getStats()]);
         sendJson(res, 200, { orders, stats });
         return true;
       }
@@ -376,7 +377,7 @@ function createApiHandler(store) {
             });
             return true;
           }
-          const updated = store.updateOrderStatus(id, nextStatus);
+          const updated = await store.updateOrderStatus(id, nextStatus);
           if (!updated) {
             sendJson(res, 404, { error: 'Order not found.' });
             return true;
@@ -386,7 +387,7 @@ function createApiHandler(store) {
         }
 
         if (req.method === 'DELETE') {
-          const deleted = store.deleteOrder(id);
+          const deleted = await store.deleteOrder(id);
           if (!deleted) {
             sendJson(res, 404, { error: 'Order not found.' });
             return true;
@@ -404,7 +405,7 @@ function createApiHandler(store) {
           sendJson(res, 400, { error: 'Please enter a valid email address.' });
           return true;
         }
-        const result = store.subscribeNewsletter(email);
+        const result = await store.subscribeNewsletter(email);
         sendJson(res, result.alreadySubscribed ? 200 : 201, {
           message: result.alreadySubscribed
             ? 'You are already subscribed to our fresh bake alerts!'

@@ -2314,7 +2314,7 @@
             <div class="info-card">
               <div class="info-icon">🕒</div>
               <div class="info-detail">
-                <h4>Opening Hours</h4>
+                <h4>Opening Hours <span id="liveOpenBadge" class="stock-pill in" style="margin-left:6px;margin-bottom:0;"></span></h4>
                 <p>Tuesday – Sunday: 7:30 AM – 9:30 PM<br /><span style="color:var(--brand);font-weight:600;">Closed
                     Mondays for sourdough culture maintenance</span></p>
               </div>
@@ -3318,6 +3318,32 @@
     });
     scrollTopBtn.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Live Bakery Open/Closed Status (Pune IST: Tue-Sun 7:30 AM - 9:30 PM)
+    (function updateOpenBadge() {
+      const badge = document.getElementById('liveOpenBadge');
+      if (!badge) return;
+      const now = new Date();
+      const ist = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+      const day = ist.getDay(); // 0=Sun, 1=Mon
+      const mins = ist.getHours() * 60 + ist.getMinutes();
+      const isOpen = day !== 1 && mins >= 7 * 60 + 30 && mins <= 21 * 60 + 30;
+      badge.className = `stock-pill ${isOpen ? 'in' : 'out'}`;
+      badge.textContent = isOpen ? '● Open Now' : '○ Closed Now';
+    })();
+
+    // Scroll-Spy Active Nav Highlighting
+    const navSections = ['about', 'menu', 'reviews', 'contact'].map((id) => document.getElementById(id)).filter(Boolean);
+    window.addEventListener('scroll', () => {
+      const pos = window.scrollY + 130;
+      let currentId = '';
+      for (const sec of navSections) {
+        if (pos >= sec.offsetTop) currentId = sec.id;
+      }
+      document.querySelectorAll('.nav-link[href^="#"]').forEach((link) => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
+      });
     });
   </script>
 </body>

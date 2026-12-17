@@ -1443,6 +1443,45 @@
       transform: translateY(-3px);
     }
 
+    /* Smooth Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .promo-chip-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .promo-chip-btn {
+      background: var(--brand-light);
+      color: var(--brand);
+      border: 1px dashed var(--brand);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .promo-chip-btn:hover {
+      background: var(--brand);
+      color: #fff;
+    }
+
     /* Order Tracker Modal */
     .modal-backdrop {
       position: fixed;
@@ -2300,6 +2339,10 @@
               <div class="info-detail">
                 <h4>Bakery Location</h4>
                 <p>14 Ferguson College Road, Shivajinagar, Pune, Maharashtra 411005</p>
+                <a href="https://maps.google.com/?q=Ferguson+College+Road+Shivajinagar+Pune" target="_blank" rel="noopener"
+                  style="display:inline-block;margin-top:6px;font-size:0.8rem;font-weight:700;color:var(--brand);">
+                  Open in Google Maps →
+                </a>
               </div>
             </div>
 
@@ -2331,6 +2374,11 @@
             </button>
           </div>
           <p>Orders are saved directly to our bakery system and receive a live tracking code.</p>
+          <div class="promo-chip-bar">
+            <span>🎁 Offers:</span>
+            <button type="button" class="promo-chip-btn" onclick="quickApplyPromo('WELCOME10')">WELCOME10 (10% Off)</button>
+            <button type="button" class="promo-chip-btn" onclick="quickApplyPromo('SOURDOUGH50')">SOURDOUGH50 (₹50 Off ₹250+)</button>
+          </div>
           <div id="ordersPausedAlert" class="form-status error" style="margin-top:0;margin-bottom:16px;"></div>
 
           <!-- Live Pre-Order Cart Summary -->
@@ -3345,6 +3393,41 @@
         link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
       });
     });
+
+    // Quick Apply Promo Chip
+    function quickApplyPromo(code) {
+      const input = document.getElementById('promoInput');
+      if (input) input.value = code;
+      window._appliedPromo = code;
+      const msgEl = document.getElementById('promoMsg');
+      if (msgEl) {
+        msgEl.style.color = '#059669';
+        msgEl.textContent = code === 'WELCOME10'
+          ? '✓ WELCOME10 selected (10% off when items are in bag)!'
+          : '✓ SOURDOUGH50 selected (₹50 off orders ₹250+)!';
+      }
+      renderCart();
+      showToast(`Promo ${code} applied!`);
+    }
+
+    // Smooth Scroll Reveal Animations (IntersectionObserver)
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in-view');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08 }
+      );
+      document.querySelectorAll('section .container').forEach((el) => {
+        el.classList.add('reveal');
+        observer.observe(el);
+      });
+    }
   </script>
 </body>
 

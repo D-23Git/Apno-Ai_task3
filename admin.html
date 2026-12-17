@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Staff Admin Dashboard — The Daily Crust</title>
+  <title>Owner Admin Portal — The Daily Crust</title>
   <style>
     :root {
       --brand: #c2410c;
@@ -11,15 +11,20 @@
       --brand-light: #ffedd5;
       --bg: #fffbf7;
       --surface: #ffffff;
-      --border: #f2ebe4;
+      --surface-alt: #faf6f1;
+      --border: #ede4dc;
       --ink: #1c1917;
       --muted: #78716c;
       --shadow: 0 4px 20px -2px rgba(28, 25, 23, 0.06);
+      --ok: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
     }
 
     [data-theme="dark"] {
       --bg: #0f0d0b;
       --surface: #1a1714;
+      --surface-alt: #24201c;
       --border: #2e2824;
       --ink: #fafaf9;
       --muted: #a8a29e;
@@ -40,7 +45,7 @@
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+      padding: 12px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -48,7 +53,7 @@
       gap: 12px;
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 60;
     }
 
     .brand {
@@ -62,9 +67,9 @@
     .brand span { color: var(--brand); }
 
     .container {
-      max-width: 1200px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 28px 20px 60px;
+      padding: 24px 20px 64px;
     }
 
     .btn {
@@ -72,10 +77,10 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 9px 16px;
+      padding: 8px 15px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
       border: 1px solid transparent;
       text-decoration: none;
@@ -86,7 +91,9 @@
     .btn-primary:hover { background: var(--brand-hover); }
     .btn-outline { background: transparent; border-color: var(--border); color: var(--ink); }
     .btn-outline:hover { border-color: var(--brand); color: var(--brand); }
-    .btn-danger { background: #dc2626; color: #fff; padding: 6px 12px; font-size: 0.78rem; }
+    .btn-ok { background: var(--ok); color: #fff; padding: 5px 11px; font-size: 0.76rem; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 5px 11px; font-size: 0.76rem; }
+    .btn-sm { padding: 5px 11px; font-size: 0.77rem; }
 
     .login-wrap {
       max-width: 420px;
@@ -100,12 +107,12 @@
 
     .form-control {
       width: 100%;
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--ink);
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       outline: none;
     }
 
@@ -113,36 +120,38 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
+      padding: 18px;
       box-shadow: var(--shadow);
     }
 
-    .stat-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .stat-value { font-size: 1.9rem; font-weight: 900; margin-top: 6px; color: var(--ink); }
+    .stat-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.75rem; font-weight: 900; margin-top: 4px; color: var(--ink); }
+    .stat-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
     .tabs {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 20px;
       flex-wrap: wrap;
     }
 
     .tab-btn {
-      padding: 9px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--ink);
       font-weight: 700;
+      font-size: 0.85rem;
       cursor: pointer;
     }
 
@@ -156,9 +165,61 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 22px;
+      padding: 20px;
       box-shadow: var(--shadow);
-      margin-bottom: 24px;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+
+    .bar-row {
+      margin-bottom: 12px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--brand);
+      transition: width 0.35s ease;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
     }
 
     .table-wrap { overflow-x: auto; }
@@ -166,18 +227,18 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     th, td {
       text-align: left;
-      padding: 12px 10px;
+      padding: 11px 9px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
 
     th {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       color: var(--muted);
       letter-spacing: 0.04em;
@@ -190,18 +251,22 @@
       background: var(--bg);
       color: var(--ink);
       font-weight: 600;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     .badge {
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 700;
       background: var(--brand-light);
       color: var(--brand);
     }
+
+    .badge-ok { background: #ecfdf5; color: #047857; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fef2f2; color: #b91c1c; }
 
     .form-grid {
       display: grid;
@@ -210,17 +275,80 @@
       margin-bottom: 12px;
     }
 
-    .msg-error { color: #dc2626; font-size: 0.85rem; font-weight: 600; margin-top: 8px; }
-    .msg-ok { color: #059669; font-size: 0.85rem; font-weight: 600; margin-top: 8px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      z-index: 1200;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .msg-error { color: var(--danger); font-size: 0.84rem; font-weight: 600; margin-top: 8px; }
+    .msg-ok { color: var(--ok); font-size: 0.84rem; font-weight: 600; margin-top: 8px; }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <span>🥖</span>
-      <div>The Daily <span>Crust</span> · Staff Admin</div>
+      <div>The Daily <span>Crust</span> · Owner Portal</div>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;">
+    <div class="toolbar-group">
+      <label id="autoRefreshWrap" style="display:none;align-items:center;gap:6px;font-size:0.8rem;font-weight:600;color:var(--muted);cursor:pointer;">
+        <input type="checkbox" id="autoRefreshToggle" checked /> Live Auto-Refresh (30s)
+      </label>
       <button class="btn btn-outline" id="themeBtn" type="button">🌙 Theme</button>
       <a class="btn btn-outline" href="/">← Storefront</a>
       <button class="btn btn-outline" id="logoutBtn" type="button" style="display:none;">Log Out</button>
@@ -230,10 +358,10 @@
   <main class="container">
     <!-- Login View -->
     <section id="loginSection" class="login-wrap">
-      <span class="badge" style="margin-bottom:10px;">Staff Access</span>
+      <span class="badge" style="margin-bottom:10px;">Owner & Staff Access</span>
       <h1 style="font-size:1.5rem;margin-bottom:6px;">Bakery Admin Portal</h1>
       <p style="font-size:0.88rem;color:var(--muted);margin-bottom:18px;">
-        Enter your staff PIN to manage live pre-orders, table bookings, and daily bake inventory.
+        Sign in to manage live pre-orders, revenue analytics, menu inventory, customer reviews, and storefront settings.
         <br/><small>(Demo PIN: <b>bakery2026</b>)</small>
       </p>
       <form id="loginForm">
@@ -244,64 +372,6 @@
         <button type="submit" class="btn btn-primary" style="width:100%;">Unlock Dashboard</button>
         <div id="loginError" class="msg-error"></div>
       </form>
-      <!-- Reviews & Owner Replies Tab -->
-      <div id="reviewsTab" class="panel" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
-          <h2 style="font-size:1.2rem;">Customer Reviews & Owner Replies</h2>
-          <button type="button" class="btn btn-outline" id="refreshReviewsBtn">↻ Refresh Reviews</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Customer</th>
-                <th>Rating & Comment</th>
-                <th>Owner Reply</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="reviewsTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Store Settings & Newsletter Subscribers Tab -->
-      <div id="settingsTab" style="display:none;">
-        <div class="panel">
-          <h2 style="font-size:1.15rem;margin-bottom:12px;">Live Storefront Controls (Owner)</h2>
-          <form id="settingsForm">
-            <div style="margin-bottom:12px;">
-              <label style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:6px;" for="settingAnnouncement">
-                Top Announcement Banner Text
-              </label>
-              <input type="text" id="settingAnnouncement" class="form-control"
-                placeholder="e.g. 🔥 Morning Sourdough batch out at 7:30 AM!" />
-            </div>
-            <div style="margin-bottom:12px;">
-              <label style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:6px;" for="settingSpecial">
-                Today's Chef Special Pill (Shown in Menu Header)
-              </label>
-              <input type="text" id="settingSpecial" class="form-control"
-                placeholder="e.g. Chef's Special: Rosemary Olive Focaccia + Flat White Combo" />
-            </div>
-            <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px;">
-              <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer;">
-                <input type="checkbox" id="settingBannerEnabled" /> Show Announcement Banner
-              </label>
-              <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer;">
-                <input type="checkbox" id="settingAcceptingOrders" /> Accept Online Pre-Orders
-              </label>
-            </div>
-            <button type="submit" class="btn btn-primary">Save Storefront Settings</button>
-            <div id="settingsMsg"></div>
-          </form>
-        </div>
-
-        <div class="panel">
-          <h2 style="font-size:1.15rem;margin-bottom:12px;">Fresh-Bake Alert Subscribers</h2>
-          <div id="subscribersList" style="font-size:0.88rem;color:var(--muted);">Loading subscribers...</div>
-        </div>
-      </div>
     </section>
 
     <!-- Dashboard View -->
@@ -309,17 +379,41 @@
       <div class="stats-grid" id="statsGrid"></div>
 
       <div class="tabs">
-        <button class="tab-btn active" data-tab="ordersTab">📦 Orders & Reservations</button>
+        <button class="tab-btn active" data-tab="overviewTab">📊 Overview & Analytics</button>
+        <button class="tab-btn" data-tab="ordersTab">📦 Orders & Reservations</button>
         <button class="tab-btn" data-tab="menuTab">🥐 Menu & Stock Manager</button>
         <button class="tab-btn" data-tab="reviewsTab">⭐ Reviews & Owner Replies</button>
         <button class="tab-btn" data-tab="settingsTab">⚙️ Store Settings & Alerts</button>
       </div>
 
+      <!-- Overview & Analytics Tab -->
+      <div id="overviewTab">
+        <div class="overview-grid">
+          <div class="panel">
+            <h2 style="font-size:1.12rem;margin-bottom:14px;">Order Pipeline Breakdown</h2>
+            <div id="pipelineBars"></div>
+          </div>
+          <div class="panel">
+            <h2 style="font-size:1.12rem;margin-bottom:14px;">Top Ordered Items & Stock Alerts</h2>
+            <div id="topItemsBox"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar" style="margin-bottom:10px;">
+            <h2 style="font-size:1.12rem;">Recent Activity</h2>
+            <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('ordersTab')">View All Orders →</button>
+          </div>
+          <div id="recentOrdersFeed" style="font-size:0.86rem;color:var(--muted);"></div>
+        </div>
+      </div>
+
       <!-- Orders Tab -->
-      <div id="ordersTab" class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
-          <h2 style="font-size:1.2rem;">Live Orders & Table Bookings</h2>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div id="ordersTab" class="panel" style="display:none;">
+        <div class="toolbar">
+          <h2 style="font-size:1.18rem;">Live Orders & Table Bookings</h2>
+          <div class="toolbar-group">
+            <input type="search" id="orderSearchInput" class="form-control" style="width:210px;"
+              placeholder="Search code, name, phone..." />
             <select id="statusFilter" class="status-select">
               <option value="All">All Statuses</option>
               <option value="Pending">Pending</option>
@@ -329,8 +423,8 @@
               <option value="Completed">Completed</option>
               <option value="Cancelled">Cancelled</option>
             </select>
-            <button type="button" class="btn btn-outline" id="refreshOrdersBtn">↻ Refresh</button>
-            <button type="button" class="btn btn-outline" id="exportCsvBtn">⬇ Export CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshOrdersBtn">↻ Refresh</button>
+            <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">⬇ Export CSV</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -343,7 +437,7 @@
                 <th>Items / Notes</th>
                 <th>Total</th>
                 <th>Status</th>
-                <th>Action</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody id="ordersTableBody"></tbody>
@@ -364,11 +458,13 @@
                 <option value="beverages">Specialty Coffee</option>
               </select>
               <input type="number" id="newItemPrice" class="form-control" placeholder="Price (₹) *" min="1" required />
+              <input type="number" id="newItemStock" class="form-control" placeholder="Stock Qty (e.g. 20)" min="0" value="20" />
               <input type="text" id="newItemUnit" class="form-control" placeholder="Weight / Note (e.g. 500g)" />
               <input type="text" id="newItemTag" class="form-control" placeholder="Badge (e.g. Weekend Special)" />
             </div>
-            <div style="margin-bottom:12px;">
+            <div class="form-grid" style="grid-template-columns:1fr 1fr;">
               <input type="text" id="newItemDesc" class="form-control" placeholder="Short description *" required />
+              <input type="url" id="newItemImage" class="form-control" placeholder="Image URL (optional, defaults to bakery photo)" />
             </div>
             <button type="submit" class="btn btn-primary">+ Add Item to Live Menu</button>
             <div id="addMenuMsg"></div>
@@ -376,14 +472,20 @@
         </div>
 
         <div class="panel">
-          <h2 style="font-size:1.15rem;margin-bottom:12px;">Current Menu & Daily Availability</h2>
+          <div class="toolbar">
+            <h2 style="font-size:1.15rem;">Current Menu & Daily Inventory</h2>
+            <div class="toolbar-group">
+              <input type="search" id="menuSearchInput" class="form-control" style="width:200px;" placeholder="Filter menu items..." />
+            </div>
+          </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
                   <th>Item</th>
                   <th>Category</th>
-                  <th>Price (₹)</th>
+                  <th>Price</th>
+                  <th>Stock Qty</th>
                   <th>Availability</th>
                   <th>Actions</th>
                 </tr>
@@ -393,11 +495,20 @@
           </div>
         </div>
       </div>
-      <!-- Reviews & Owner Replies Tab -->
+
+      <!-- Reviews Tab -->
       <div id="reviewsTab" class="panel" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
-          <h2 style="font-size:1.2rem;">Customer Reviews & Owner Replies</h2>
-          <button type="button" class="btn btn-outline" id="refreshReviewsBtn">↻ Refresh Reviews</button>
+        <div class="toolbar">
+          <h2 style="font-size:1.18rem;">Customer Reviews & Owner Replies</h2>
+          <div class="toolbar-group">
+            <select id="reviewFilterSelect" class="status-select">
+              <option value="all">All Reviews</option>
+              <option value="needs-reply">Needs Owner Reply</option>
+              <option value="featured">Featured Only</option>
+              <option value="5">5 ★ Only</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" id="refreshReviewsBtn">↻ Refresh</button>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
@@ -414,7 +525,7 @@
         </div>
       </div>
 
-      <!-- Store Settings & Newsletter Subscribers Tab -->
+      <!-- Store Settings Tab -->
       <div id="settingsTab" style="display:none;">
         <div class="panel">
           <h2 style="font-size:1.15rem;margin-bottom:12px;">Live Storefront Controls (Owner)</h2>
@@ -447,16 +558,94 @@
         </div>
 
         <div class="panel">
-          <h2 style="font-size:1.15rem;margin-bottom:12px;">Fresh-Bake Alert Subscribers</h2>
+          <div class="toolbar">
+            <h2 style="font-size:1.15rem;">Fresh-Bake Alert Subscribers</h2>
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-outline btn-sm" id="copyEmailsBtn">📋 Copy All Emails</button>
+              <button type="button" class="btn btn-outline btn-sm" id="exportSubsBtn">⬇ Export CSV</button>
+            </div>
+          </div>
           <div id="subscribersList" style="font-size:0.88rem;color:var(--muted);">Loading subscribers...</div>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- Order Details & Receipt Modal -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeModal('orderModal')">✕</button>
+      <div id="orderModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Edit Menu Item Modal -->
+  <div class="modal-backdrop" id="editMenuModal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeModal('editMenuModal')">✕</button>
+      <h3 style="margin-bottom:12px;">Edit Menu Item</h3>
+      <form id="editMenuForm">
+        <input type="hidden" id="editMenuId" />
+        <div class="form-grid">
+          <div>
+            <label style="font-size:0.78rem;font-weight:700;">Name</label>
+            <input type="text" id="editMenuName" class="form-control" required />
+          </div>
+          <div>
+            <label style="font-size:0.78rem;font-weight:700;">Category</label>
+            <select id="editMenuCategory" class="form-control" required>
+              <option value="breads">breads</option>
+              <option value="pastries">pastries</option>
+              <option value="beverages">beverages</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.78rem;font-weight:700;">Price (₹)</label>
+            <input type="number" id="editMenuPrice" class="form-control" min="1" required />
+          </div>
+          <div>
+            <label style="font-size:0.78rem;font-weight:700;">Stock Qty</label>
+            <input type="number" id="editMenuStock" class="form-control" min="0" required />
+          </div>
+          <div>
+            <label style="font-size:0.78rem;font-weight:700;">Tag</label>
+            <input type="text" id="editMenuTag" class="form-control" />
+          </div>
+          <div>
+            <label style="font-size:0.78rem;font-weight:700;">Unit Info</label>
+            <input type="text" id="editMenuUnit" class="form-control" />
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:0.78rem;font-weight:700;">Description</label>
+          <textarea id="editMenuDesc" class="form-control" rows="2" required></textarea>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label style="font-size:0.78rem;font-weight:700;">Image URL</label>
+          <input type="url" id="editMenuImg" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
   <script>
     const ORDER_STATUSES = ['Pending', 'Confirmed', 'Baking', 'Ready', 'Completed', 'Cancelled'];
+    const NEXT_STATUS_MAP = {
+      Pending: 'Confirmed',
+      Confirmed: 'Baking',
+      Baking: 'Ready',
+      Ready: 'Completed'
+    };
+
     let authToken = localStorage.getItem('tdc_admin_token') || '';
+    let latestOrdersCache = [];
+    let latestMenuCache = [];
+    let latestReviewsCache = [];
+    let latestSubsCache = [];
+    let autoRefreshTimer = null;
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -464,6 +653,18 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._adminToastTimer);
+      window._adminToastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
     }
 
     // Theme Sync
@@ -478,7 +679,7 @@
     async function apiFetch(url, options = {}) {
       const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
       if (authToken) headers.Authorization = `Bearer ${authToken}`;
-      const res = await fetch(url, { ...options, headers });
+      const res = await fetch(url, { ...options, headers, cache: 'no-store' });
       const data = await res.json();
       if (res.status === 401) {
         logout();
@@ -488,22 +689,54 @@
       return data;
     }
 
+    function switchTab(targetId) {
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === targetId);
+      });
+      ['overviewTab', 'ordersTab', 'menuTab', 'reviewsTab', 'settingsTab'].forEach((id) => {
+        document.getElementById(id).style.display = targetId === id ? 'block' : 'none';
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+    });
+
     function showDashboard() {
       document.getElementById('loginSection').style.display = 'none';
       document.getElementById('dashboardSection').style.display = 'block';
       document.getElementById('logoutBtn').style.display = 'inline-flex';
-      loadOrdersAndStats();
-      loadMenuManager();
-      loadReviewsManager();
-      loadSettingsAndSubscribers();
+      document.getElementById('autoRefreshWrap').style.display = 'inline-flex';
+      refreshAll();
+      startAutoRefresh();
     }
 
     function logout() {
       authToken = '';
       localStorage.removeItem('tdc_admin_token');
+      clearInterval(autoRefreshTimer);
       document.getElementById('loginSection').style.display = 'block';
       document.getElementById('dashboardSection').style.display = 'none';
       document.getElementById('logoutBtn').style.display = 'none';
+      document.getElementById('autoRefreshWrap').style.display = 'none';
+    }
+
+    function startAutoRefresh() {
+      clearInterval(autoRefreshTimer);
+      autoRefreshTimer = setInterval(() => {
+        if (authToken && document.getElementById('autoRefreshToggle').checked) {
+          loadOrdersAndStats();
+        }
+      }, 30000);
+    }
+
+    async function refreshAll() {
+      await Promise.all([
+        loadOrdersAndStats(),
+        loadMenuManager(),
+        loadReviewsManager(),
+        loadSettingsAndSubscribers()
+      ]);
     }
 
     document.getElementById('logoutBtn').addEventListener('click', logout);
@@ -529,40 +762,113 @@
       }
     });
 
-    // Tabs
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const target = btn.getAttribute('data-tab');
-        ['ordersTab', 'menuTab', 'reviewsTab', 'settingsTab'].forEach((id) => {
-          document.getElementById(id).style.display = target === id ? 'block' : 'none';
-        });
-      });
-    });
-
-    let latestOrdersCache = [];
-
+    // -------------------------------------------------------------------------
+    // 1. ORDERS, ANALYTICS & RECEIPT MODAL
+    // -------------------------------------------------------------------------
     async function loadOrdersAndStats() {
       const status = document.getElementById('statusFilter').value;
       const data = await apiFetch(`/api/orders?status=${encodeURIComponent(status)}`);
       latestOrdersCache = data.orders || [];
       const s = data.stats;
 
+      const avgOrderVal = s.totalOrders > 0 ? Math.round(s.totalRevenue / s.totalOrders) : 0;
       document.getElementById('statsGrid').innerHTML = `
-        <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value">${s.totalOrders}</div></div>
-        <div class="stat-card"><div class="stat-label">Active Queue</div><div class="stat-value" style="color:var(--brand);">${s.pendingOrders}</div></div>
-        <div class="stat-card"><div class="stat-label">Order Revenue</div><div class="stat-value">₹${s.totalRevenue}</div></div>
-        <div class="stat-card"><div class="stat-label">Reviews / Subscribers</div><div class="stat-value">${s.reviewCount} / ${s.subscriberCount || 0}</div></div>
+        <div class="stat-card">
+          <div class="stat-label">Total Orders</div>
+          <div class="stat-value">${s.totalOrders}</div>
+          <div class="stat-sub">Avg Value: ₹${avgOrderVal}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Queue</div>
+          <div class="stat-value" style="color:var(--brand);">${s.pendingOrders}</div>
+          <div class="stat-sub">Pending / Confirmed / Baking</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Order Revenue</div>
+          <div class="stat-value">₹${s.totalRevenue}</div>
+          <div class="stat-sub">Excludes cancelled orders</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Menu In Stock</div>
+          <div class="stat-value">${s.inStockCount} / ${s.menuCount}</div>
+          <div class="stat-sub">${s.reviewCount} Reviews · ${s.subscriberCount || 0} Subs</div>
+        </div>
       `;
 
+      renderOrdersTable();
+      renderOverviewAnalytics();
+    }
+
+    function renderOverviewAnalytics() {
+      const total = Math.max(1, latestOrdersCache.length);
+      const counts = {};
+      ORDER_STATUSES.forEach((st) => (counts[st] = 0));
+      const itemCounts = {};
+
+      latestOrdersCache.forEach((o) => {
+        counts[o.status] = (counts[o.status] || 0) + 1;
+        (o.items || []).forEach((it) => {
+          itemCounts[it.name] = (itemCounts[it.name] || 0) + (it.qty || 1);
+        });
+      });
+
+      document.getElementById('pipelineBars').innerHTML = ORDER_STATUSES.map((st) => {
+        const pct = Math.round((counts[st] / total) * 100);
+        return `
+          <div class="bar-row">
+            <div class="bar-head"><span>${st}</span><span>${counts[st]} (${pct}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      const topItems = Object.entries(itemCounts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const lowStock = latestMenuCache.filter((m) => !m.in_stock || (m.stock_count !== undefined && m.stock_count <= 5));
+
+      let html = `<div style="margin-bottom:14px;">`;
+      if (topItems.length === 0) {
+        html += `<div style="font-size:0.85rem;color:var(--muted);">No item orders recorded yet.</div>`;
+      } else {
+        html += topItems
+          .map(([name, qty]) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--border);font-size:0.85rem;"><span>${escapeHtml(name)}</span><b>${qty} sold</b></div>`)
+          .join('');
+      }
+      html += `</div><div style="font-size:0.8rem;font-weight:700;color:var(--muted);margin-bottom:6px;">STOCK ALERTS</div>`;
+      html +=
+        lowStock.length === 0
+          ? `<span class="badge badge-ok">All menu items well-stocked</span>`
+          : lowStock
+              .map((m) => `<span class="badge ${m.in_stock ? 'badge-warn' : 'badge-danger'}" style="margin:2px;">${escapeHtml(m.name)}: ${m.in_stock ? `${m.stock_count} left` : 'Sold Out'}</span>`)
+              .join('');
+      document.getElementById('topItemsBox').innerHTML = html;
+
+      const recent = latestOrdersCache.slice(0, 5);
+      document.getElementById('recentOrdersFeed').innerHTML =
+        recent.length === 0
+          ? 'No recent orders yet.'
+          : recent
+              .map((o) => `<div style="padding:7px 0;border-bottom:1px dashed var(--border);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span><b>${escapeHtml(o.order_code)}</b> · ${escapeHtml(o.customer_name)} (${escapeHtml(o.inquiry_type)})</span><span><b>₹${o.total_amount || 0}</b> · <span class="badge">${escapeHtml(o.status)}</span></span></div>`)
+              .join('');
+    }
+
+    function renderOrdersTable() {
+      const q = document.getElementById('orderSearchInput').value.trim().toLowerCase();
+      const filtered = latestOrdersCache.filter((o) => {
+        if (!q) return true;
+        return (
+          o.order_code.toLowerCase().includes(q) ||
+          o.customer_name.toLowerCase().includes(q) ||
+          o.customer_phone.toLowerCase().includes(q)
+        );
+      });
+
       const tbody = document.getElementById('ordersTableBody');
-      if (data.orders.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px;">No orders found in this view.</td></tr>`;
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:28px;">No matching orders found.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = data.orders
+      tbody.innerHTML = filtered
         .map((o) => {
           const itemsStr =
             o.items && o.items.length > 0
@@ -571,6 +877,7 @@
           const statusOpts = ORDER_STATUSES.map(
             (st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`
           ).join('');
+          const nextSt = NEXT_STATUS_MAP[o.status];
           return `
             <tr>
               <td><span class="badge">${escapeHtml(o.order_code)}</span></td>
@@ -582,12 +889,50 @@
                 <select class="status-select" onchange="changeOrderStatus(${o.id}, this.value)">
                   ${statusOpts}
                 </select>
+                ${nextSt ? `<div style="margin-top:5px;"><button type="button" class="btn btn-ok" onclick="changeOrderStatus(${o.id}, '${nextSt}')">→ ${nextSt}</button></div>` : ''}
               </td>
-              <td><button class="btn btn-danger" onclick="removeOrder(${o.id})">Delete</button></td>
+              <td>
+                <div style="display:flex;flex-direction:column;gap:5px;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openOrderModal(${o.id})">View / Print</button>
+                  <button type="button" class="btn btn-danger" onclick="removeOrder(${o.id})">Delete</button>
+                </div>
+              </td>
             </tr>
           `;
         })
         .join('');
+    }
+
+    function openOrderModal(orderId) {
+      const o = latestOrdersCache.find((x) => x.id === Number(orderId));
+      if (!o) return;
+      const waMsg = encodeURIComponent(
+        `Hi ${o.customer_name}! Update from The Daily Crust for your order ${o.order_code}: Status is now "${o.status}".`
+      );
+      const cleanPhone = String(o.customer_phone || '').replace(/\D/g, '').slice(-10);
+      document.getElementById('orderModalBody').innerHTML = `
+        <span class="badge">${escapeHtml(o.order_code)}</span>
+        <h3 style="margin:8px 0 4px;">${escapeHtml(o.customer_name)}</h3>
+        <p style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;">
+          Phone: ${escapeHtml(o.customer_phone)} ${o.customer_email ? `· ${escapeHtml(o.customer_email)}` : ''}<br/>
+          Type: ${escapeHtml(o.inquiry_type)} · Pickup Date: <b>${escapeHtml(o.reserve_date)}</b><br/>
+          Status: <b>${escapeHtml(o.status)}</b>
+        </p>
+        <div style="border-top:1px dashed var(--border);border-bottom:1px dashed var(--border);padding:12px 0;margin-bottom:14px;">
+          ${(o.items && o.items.length > 0)
+            ? o.items.map((i) => `<div style="display:flex;justify-content:space-between;font-size:0.88rem;padding:3px 0;"><span>${i.qty}× ${escapeHtml(i.name)}</span><b>₹${i.subtotal}</b></div>`).join('')
+            : '<div style="font-size:0.85rem;color:var(--muted);">Table / Custom Inquiry (no cart items)</div>'}
+          <div style="display:flex;justify-content:space-between;font-weight:800;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <span>Total</span><span>₹${o.total_amount || 0}</span>
+          </div>
+        </div>
+        ${o.notes ? `<p style="font-size:0.85rem;margin-bottom:14px;"><b>Notes:</b> ${escapeHtml(o.notes)}</p>` : ''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Print Receipt</button>
+          ${cleanPhone ? `<a class="btn btn-outline btn-sm" href="https://wa.me/91${cleanPhone}?text=${waMsg}" target="_blank" rel="noopener">💬 WhatsApp Customer</a>` : ''}
+        </div>
+      `;
+      document.getElementById('orderModal').classList.add('open');
     }
 
     async function changeOrderStatus(orderId, nextStatus) {
@@ -595,15 +940,19 @@
         method: 'PATCH',
         body: JSON.stringify({ status: nextStatus })
       });
+      showToast(`Order updated to ${nextStatus}`);
       await loadOrdersAndStats();
     }
 
     async function removeOrder(orderId) {
+      if (!confirm('Delete this order permanently?')) return;
       await apiFetch(`/api/orders/${orderId}`, { method: 'DELETE' });
+      showToast('Order deleted');
       await loadOrdersAndStats();
     }
 
     document.getElementById('statusFilter').addEventListener('change', loadOrdersAndStats);
+    document.getElementById('orderSearchInput').addEventListener('input', renderOrdersTable);
     document.getElementById('refreshOrdersBtn').addEventListener('click', loadOrdersAndStats);
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       if (!latestOrdersCache.length) return;
@@ -623,15 +972,169 @@
       URL.revokeObjectURL(url);
     });
 
-    // Reviews Manager (Owner Reply, Feature, Delete)
+    // -------------------------------------------------------------------------
+    // 2. MENU & INVENTORY MANAGER
+    // -------------------------------------------------------------------------
+    async function loadMenuManager() {
+      const data = await apiFetch('/api/menu');
+      latestMenuCache = data.items || [];
+      renderMenuTable();
+      renderOverviewAnalytics();
+    }
+
+    function renderMenuTable() {
+      const q = document.getElementById('menuSearchInput').value.trim().toLowerCase();
+      const filtered = latestMenuCache.filter((m) => !q || m.name.toLowerCase().includes(q) || m.category.toLowerCase().includes(q));
+      const tbody = document.getElementById('menuTableBody');
+      tbody.innerHTML = filtered
+        .map(
+          (item) => `
+          <tr>
+            <td><b>${escapeHtml(item.name)}</b><br/><small style="color:var(--muted);">${escapeHtml(item.tag)}</small></td>
+            <td>${escapeHtml(item.category)}</td>
+            <td><b>₹${item.price}</b></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="adjustStock(${item.id}, ${Math.max(0, (item.stock_count ?? 15) - 1)})">-</button>
+                <b>${item.stock_count ?? 15}</b>
+                <button type="button" class="btn btn-outline btn-sm" onclick="adjustStock(${item.id}, ${(item.stock_count ?? 15) + 1})">+</button>
+              </div>
+            </td>
+            <td>
+              <button class="btn btn-outline btn-sm" onclick="toggleStock(${item.id}, ${item.in_stock ? 'false' : 'true'})">
+                ${item.in_stock ? '● In Stock' : '○ Sold Out'}
+              </button>
+            </td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="openEditMenuModal(${item.id})">Edit</button>
+                <button type="button" class="btn btn-danger" onclick="removeMenuItem(${item.id})">Remove</button>
+              </div>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    document.getElementById('menuSearchInput').addEventListener('input', renderMenuTable);
+
+    async function adjustStock(id, nextCount) {
+      await apiFetch(`/api/menu/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ stock_count: nextCount, in_stock: nextCount > 0 })
+      });
+      await loadMenuManager();
+    }
+
+    async function toggleStock(id, inStock) {
+      await apiFetch(`/api/menu/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ in_stock: inStock })
+      });
+      showToast(inStock ? 'Marked In Stock' : 'Marked Sold Out');
+      await loadMenuManager();
+      await loadOrdersAndStats();
+    }
+
+    function openEditMenuModal(id) {
+      const item = latestMenuCache.find((m) => m.id === Number(id));
+      if (!item) return;
+      document.getElementById('editMenuId').value = item.id;
+      document.getElementById('editMenuName').value = item.name;
+      document.getElementById('editMenuCategory').value = item.category;
+      document.getElementById('editMenuPrice').value = item.price;
+      document.getElementById('editMenuStock').value = item.stock_count ?? 15;
+      document.getElementById('editMenuTag').value = item.tag || '';
+      document.getElementById('editMenuUnit').value = item.unit_info || '';
+      document.getElementById('editMenuDesc').value = item.description || '';
+      document.getElementById('editMenuImg').value = item.image_url || '';
+      document.getElementById('editMenuModal').classList.add('open');
+    }
+
+    document.getElementById('editMenuForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editMenuId').value;
+      await apiFetch(`/api/menu/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          name: document.getElementById('editMenuName').value.trim(),
+          category: document.getElementById('editMenuCategory').value,
+          price: Number(document.getElementById('editMenuPrice').value),
+          stock_count: Number(document.getElementById('editMenuStock').value),
+          tag: document.getElementById('editMenuTag').value.trim(),
+          unit_info: document.getElementById('editMenuUnit').value.trim(),
+          description: document.getElementById('editMenuDesc').value.trim(),
+          image_url: document.getElementById('editMenuImg').value.trim()
+        })
+      });
+      closeModal('editMenuModal');
+      showToast('Menu item updated!');
+      await loadMenuManager();
+    });
+
+    async function removeMenuItem(id) {
+      if (!confirm('Remove this item from live menu?')) return;
+      await apiFetch(`/api/menu/${id}`, { method: 'DELETE' });
+      showToast('Menu item removed');
+      await loadMenuManager();
+      await loadOrdersAndStats();
+    }
+
+    document.getElementById('addMenuForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('addMenuMsg');
+      msgEl.className = '';
+      msgEl.textContent = '';
+      try {
+        await apiFetch('/api/menu', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('newItemName').value.trim(),
+            category: document.getElementById('newItemCategory').value,
+            price: Number(document.getElementById('newItemPrice').value),
+            stock_count: Number(document.getElementById('newItemStock').value || 20),
+            unit_info: document.getElementById('newItemUnit').value.trim(),
+            tag: document.getElementById('newItemTag').value.trim() || 'Fresh Bake',
+            description: document.getElementById('newItemDesc').value.trim(),
+            image_url: document.getElementById('newItemImage').value.trim() || undefined
+          })
+        });
+        document.getElementById('addMenuForm').reset();
+        msgEl.className = 'msg-ok';
+        msgEl.textContent = 'Item added to live menu!';
+        showToast('New item added!');
+        await loadMenuManager();
+        await loadOrdersAndStats();
+      } catch (err) {
+        msgEl.className = 'msg-error';
+        msgEl.textContent = err.message;
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 3. REVIEWS MANAGER (Owner Reply, Feature, Delete)
+    // -------------------------------------------------------------------------
     async function loadReviewsManager() {
       const data = await apiFetch('/api/reviews');
+      latestReviewsCache = data.reviews || [];
+      renderReviewsTable();
+    }
+
+    function renderReviewsTable() {
+      const filter = document.getElementById('reviewFilterSelect').value;
+      const filtered = latestReviewsCache.filter((r) => {
+        if (filter === 'needs-reply') return !r.owner_reply;
+        if (filter === 'featured') return Boolean(r.is_featured);
+        if (filter === '5') return r.rating === 5;
+        return true;
+      });
       const tbody = document.getElementById('reviewsTableBody');
-      if (!data.reviews.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px;">No reviews yet.</td></tr>`;
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px;">No matching reviews.</td></tr>`;
         return;
       }
-      tbody.innerHTML = data.reviews
+      tbody.innerHTML = filtered
         .map(
           (r) => `
           <tr>
@@ -643,12 +1146,11 @@
             <td style="min-width:220px;">
               <input type="text" id="replyInput-${r.id}" class="form-control" style="margin-bottom:6px;font-size:0.82rem;"
                 value="${escapeHtml(r.owner_reply || '')}" placeholder="Write owner reply..." />
-              <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.76rem;"
-                onclick="saveOwnerReply(${r.id})">Save Reply</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="saveOwnerReply(${r.id})">Save Reply</button>
             </td>
             <td>
               <div style="display:flex;flex-direction:column;gap:6px;">
-                <button type="button" class="btn btn-outline" style="padding:5px 10px;font-size:0.76rem;"
+                <button type="button" class="btn btn-outline btn-sm"
                   onclick="toggleFeaturedReview(${r.id}, ${r.is_featured ? 'false' : 'true'})">
                   ${r.is_featured ? '★ Featured' : '☆ Feature'}
                 </button>
@@ -661,12 +1163,16 @@
         .join('');
     }
 
+    document.getElementById('reviewFilterSelect').addEventListener('change', renderReviewsTable);
+    document.getElementById('refreshReviewsBtn').addEventListener('click', loadReviewsManager);
+
     async function saveOwnerReply(id) {
       const reply = document.getElementById(`replyInput-${id}`).value.trim();
       await apiFetch(`/api/reviews/${id}`, {
         method: 'PATCH',
         body: JSON.stringify({ owner_reply: reply })
       });
+      showToast('Owner reply saved!');
       await loadReviewsManager();
     }
 
@@ -675,18 +1181,21 @@
         method: 'PATCH',
         body: JSON.stringify({ is_featured: isFeatured })
       });
+      showToast(isFeatured ? 'Review featured' : 'Removed from featured');
       await loadReviewsManager();
     }
 
     async function deleteReview(id) {
+      if (!confirm('Delete this review?')) return;
       await apiFetch(`/api/reviews/${id}`, { method: 'DELETE' });
+      showToast('Review deleted');
       await loadReviewsManager();
       await loadOrdersAndStats();
     }
 
-    document.getElementById('refreshReviewsBtn').addEventListener('click', loadReviewsManager);
-
-    // Store Settings & Subscribers
+    // -------------------------------------------------------------------------
+    // 4. STORE SETTINGS & SUBSCRIBERS
+    // -------------------------------------------------------------------------
     async function loadSettingsAndSubscribers() {
       const [{ settings }, subsData] = await Promise.all([apiFetch('/api/settings'), apiFetch('/api/newsletter')]);
       if (settings) {
@@ -695,15 +1204,34 @@
         document.getElementById('settingBannerEnabled').checked = Boolean(settings.announcement_enabled);
         document.getElementById('settingAcceptingOrders').checked = Boolean(settings.accepting_orders);
       }
+      latestSubsCache = subsData.subscribers || [];
       const subsEl = document.getElementById('subscribersList');
-      if (!subsData.subscribers || subsData.subscribers.length === 0) {
+      if (latestSubsCache.length === 0) {
         subsEl.textContent = 'No newsletter subscribers yet.';
       } else {
-        subsEl.innerHTML = subsData.subscribers
+        subsEl.innerHTML = latestSubsCache
           .map((s) => `<span class="badge" style="margin:3px;">${escapeHtml(s.email)}</span>`)
           .join('');
       }
     }
+
+    document.getElementById('copyEmailsBtn').addEventListener('click', async () => {
+      if (!latestSubsCache.length) return;
+      await navigator.clipboard.writeText(latestSubsCache.map((s) => s.email).join(', '));
+      showToast('Copied all subscriber emails!');
+    });
+
+    document.getElementById('exportSubsBtn').addEventListener('click', () => {
+      if (!latestSubsCache.length) return;
+      const csv = ['Email,Subscribed At', ...latestSubsCache.map((s) => `"${s.email}","${s.subscribed_at}"`)].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily-crust-subscribers-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
 
     document.getElementById('settingsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -721,73 +1249,7 @@
         });
         msgEl.className = 'msg-ok';
         msgEl.textContent = 'Storefront settings updated live!';
-      } catch (err) {
-        msgEl.className = 'msg-error';
-        msgEl.textContent = err.message;
-      }
-    });
-
-    // Menu Manager
-    async function loadMenuManager() {
-      const data = await apiFetch('/api/menu');
-      const tbody = document.getElementById('menuTableBody');
-      tbody.innerHTML = data.items
-        .map(
-          (item) => `
-          <tr>
-            <td><b>${escapeHtml(item.name)}</b><br/><small style="color:var(--muted);">${escapeHtml(item.tag)}</small></td>
-            <td>${escapeHtml(item.category)}</td>
-            <td>₹${item.price}</td>
-            <td>
-              <button class="btn btn-outline" style="padding:5px 12px;font-size:0.78rem;"
-                onclick="toggleStock(${item.id}, ${item.in_stock ? 'false' : 'true'})">
-                ${item.in_stock ? '● In Stock' : '○ Sold Out'}
-              </button>
-            </td>
-            <td><button class="btn btn-danger" onclick="removeMenuItem(${item.id})">Remove</button></td>
-          </tr>
-        `
-        )
-        .join('');
-    }
-
-    async function toggleStock(id, inStock) {
-      await apiFetch(`/api/menu/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ in_stock: inStock })
-      });
-      await loadMenuManager();
-      await loadOrdersAndStats();
-    }
-
-    async function removeMenuItem(id) {
-      await apiFetch(`/api/menu/${id}`, { method: 'DELETE' });
-      await loadMenuManager();
-      await loadOrdersAndStats();
-    }
-
-    document.getElementById('addMenuForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const msgEl = document.getElementById('addMenuMsg');
-      msgEl.className = '';
-      msgEl.textContent = '';
-      try {
-        await apiFetch('/api/menu', {
-          method: 'POST',
-          body: JSON.stringify({
-            name: document.getElementById('newItemName').value.trim(),
-            category: document.getElementById('newItemCategory').value,
-            price: Number(document.getElementById('newItemPrice').value),
-            unit_info: document.getElementById('newItemUnit').value.trim(),
-            tag: document.getElementById('newItemTag').value.trim() || 'Fresh Bake',
-            description: document.getElementById('newItemDesc').value.trim()
-          })
-        });
-        document.getElementById('addMenuForm').reset();
-        msgEl.className = 'msg-ok';
-        msgEl.textContent = 'Item added to live menu!';
-        await loadMenuManager();
-        await loadOrdersAndStats();
+        showToast('Storefront settings saved!');
       } catch (err) {
         msgEl.className = 'msg-error';
         msgEl.textContent = err.message;

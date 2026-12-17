@@ -2645,6 +2645,12 @@
                 No items added yet. Click <b>Add to Order</b> on any menu card above, or submit a table reservation below.
               </div>
             </div>
+            <div id="promoRow" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);gap:8px;flex-wrap:wrap;">
+              <input type="text" id="promoInput" class="form-control" style="flex:1;min-width:150px;padding:7px 12px;font-size:0.82rem;"
+                placeholder="Promo code (e.g. WELCOME10)" />
+              <button type="button" id="applyPromoBtn" class="btn btn-outline btn-small" style="padding:7px 14px;font-size:0.8rem;">Apply</button>
+            </div>
+            <div id="promoMsg" style="font-size:0.78rem;margin-top:5px;font-weight:600;"></div>
           </div>
 
           <form id="bookingForm" onsubmit="handleFormSubmit(event)">
@@ -2840,6 +2846,7 @@
           Crafted with care by <b>Dnyaneshwari Badhe</b> · ApnoAI Web Development Intern · <a href="https://apnoai.com"
             target="_blank" rel="noopener">apnoai.com</a>
         </p>
+        <p id="liveDbFooterBadge" style="margin-top:8px;font-size:0.75rem;color:#a8a29e;"></p>
       </div>
     </div>
   </footer>
@@ -3117,14 +3124,23 @@
 
       const container = document.getElementById('cartItemsContainer');
       const clearBtn = document.getElementById('clearCartBtn');
+      const promoRow = document.getElementById('promoRow');
 
       if (cart.length === 0) {
         clearBtn.style.display = 'none';
+        if (promoRow) promoRow.style.display = 'none';
         container.innerHTML = `<div style="font-size:0.83rem;color:var(--muted);">No items added yet. Click <b>+ Add to Order</b> on any menu card above, or submit a table reservation below.</div>`;
         return;
       }
 
       clearBtn.style.display = 'inline-block';
+      if (promoRow) promoRow.style.display = 'flex';
+      const activePromo = (window._appliedPromo || '').toUpperCase();
+      let discount = 0;
+      if (activePromo === 'WELCOME10') discount = Math.round(totalPrice * 0.1);
+      if (activePromo === 'SOURDOUGH50' && totalPrice >= 250) discount = 50;
+      const finalTotal = Math.max(0, totalPrice - discount);
+
       container.innerHTML =
         cart
           .map(
@@ -3144,8 +3160,30 @@
         `
           )
           .join('') +
-        `<div class="cart-total-row"><span>Estimated Total (${totalQty} items)</span><span>₹${totalPrice}</span></div>`;
+        (discount > 0
+          ? `<div class="cart-item-row" style="color:#059669;font-weight:700;"><span>Promo (${activePromo})</span><span>-₹${discount}</span></div>`
+          : '') +
+        `<div class="cart-total-row"><span>Estimated Total (${totalQty} items)</span><span>₹${finalTotal}</span></div>`;
     }
+
+    document.getElementById('applyPromoBtn').addEventListener('click', () => {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      const msgEl = document.getElementById('promoMsg');
+      if (code === 'WELCOME10') {
+        window._appliedPromo = 'WELCOME10';
+        msgEl.style.color = '#059669';
+        msgEl.textContent = '✓ WELCOME10 applied (10% off)!';
+      } else if (code === 'SOURDOUGH50') {
+        window._appliedPromo = 'SOURDOUGH50';
+        msgEl.style.color = '#059669';
+        msgEl.textContent = '✓ SOURDOUGH50 applied (₹50 off orders ₹250+)!';
+      } else {
+        window._appliedPromo = '';
+        msgEl.style.color = '#dc2626';
+        msgEl.textContent = 'Invalid code. Try WELCOME10 or SOURDOUGH50.';
+      }
+      renderCart();
+    });
 
     document.getElementById('clearCartBtn').addEventListener('click', () => {
       cart = [];
@@ -3202,6 +3240,7 @@
             inquiry_type,
             reserve_date,
             notes,
+            promo_code: window._appliedPromo || '',
             items: cart.map((c) => ({ id: c.id, name: c.name, qty: c.qty }))
           })
         });
@@ -3237,7 +3276,12 @@
         `;
 
         cart = [];
+        window._appliedPromo = '';
+        document.getElementById('promoInput').value = '';
+        document.getElementById('promoMsg').textContent = '';
         saveCart();
+        loadMenuFromBackend();
+        loadLiveDbStats();
         document.getElementById('bookingForm').reset();
         if (reserveDateField) {
           const tomorrow = new Date();
@@ -3544,10 +3588,25 @@
     });
 
     // Initialize full-stack frontend state
+    async function loadLiveDbStats() {
+      try {
+        const res = await fetch('/api/health', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const badge = document.getElementById('liveDbFooterBadge');
+        if (badge && data.stats) {
+          badge.textContent = `● Live Database: ${String(data.engine || 'db').toUpperCase()} · ${data.stats.totalOrders} Orders Served · ${data.stats.inStockCount}/${data.stats.menuCount} Items In Stock`;
+        }
+      } catch {
+        // Offline safe
+      }
+    }
+
     renderCart();
     loadSettingsFromBackend();
     loadMenuFromBackend();
     loadReviewsFromBackend();
+    loadLiveDbStats();
 
     // Gallery Lightbox
     function openLightbox(src, caption) {

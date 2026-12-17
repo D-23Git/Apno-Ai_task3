@@ -329,7 +329,7 @@ function createApiHandler(storeOrPromise) {
 
         const catalog = await store.listMenu();
         const verifiedItems = [];
-        let total_amount = 0;
+        let subtotal_amount = 0;
 
         for (const entry of rawItems) {
           const qty = Math.max(1, Math.min(25, Number(entry.qty) || 1));
@@ -341,8 +341,14 @@ function createApiHandler(storeOrPromise) {
               sendJson(res, 400, { error: `Sorry, "${matched.name}" is currently sold out.` });
               return true;
             }
+            if (typeof matched.stock_count === 'number' && matched.stock_count < qty) {
+              sendJson(res, 400, {
+                error: `Only ${matched.stock_count} left of "${matched.name}". Please reduce quantity.`
+              });
+              return true;
+            }
             const subtotal = matched.price * qty;
-            total_amount += subtotal;
+            subtotal_amount += subtotal;
             verifiedItems.push({
               id: matched.id,
               name: matched.name,
@@ -353,7 +359,21 @@ function createApiHandler(storeOrPromise) {
           }
         }
 
+        // Server-side promo code validation
+        const rawPromo = String(body.promo_code || '').trim().toUpperCase();
+        let discount_amount = 0;
+        let applied_promo = '';
+        if (rawPromo === 'WELCOME10' && subtotal_amount > 0) {
+          discount_amount = Math.round(subtotal_amount * 0.1);
+          applied_promo = 'WELCOME10';
+        } else if (rawPromo === 'SOURDOUGH50' && subtotal_amount >= 250) {
+          discount_amount = 50;
+          applied_promo = 'SOURDOUGH50';
+        }
+        const total_amount = Math.max(0, subtotal_amount - discount_amount);
+
         const order_code = await generateOrderCode(store);
+        const promoNote = applied_promo ? ` [Promo: ${applied_promo} (-₹${discount_amount})]` : '';
         const order = await store.createOrder({
           order_code,
           customer_name: customer_name.slice(0, 100),
@@ -363,12 +383,26 @@ function createApiHandler(storeOrPromise) {
           reserve_date,
           items: verifiedItems,
           total_amount,
-          notes: notes.slice(0, 600)
+          notes: (notes + promoNote).trim().slice(0, 600)
         });
+
+        // Real inventory deduction in database
+        for (const item of verifiedItems) {
+          const menuItem = catalog.find((m) => m.id === item.id);
+          if (menuItem && typeof menuItem.stock_count === 'number') {
+            const nextStock = Math.max(0, menuItem.stock_count - item.qty);
+            await store.updateMenuItem(item.id, {
+              stock_count: nextStock,
+              in_stock: nextStock > 0
+            });
+          }
+        }
 
         sendJson(res, 201, {
           message: 'Order & reservation saved successfully.',
-          order
+          order,
+          discount_amount,
+          applied_promo
         });
         return true;
       }

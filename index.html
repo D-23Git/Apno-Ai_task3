@@ -2867,6 +2867,7 @@
           placeholder="Order Code (TDC-...) or Phone Number" required />
         <button type="submit" class="btn btn-primary btn-small">Check Status</button>
       </form>
+      <div id="recentOrderChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
       <div id="trackerResult"></div>
     </div>
   </div>
@@ -2874,6 +2875,14 @@
   <div class="toast-banner" id="toastBanner"></div>
 
   <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top" title="Back to top">↑</button>
+
+  <!-- Menu Item Quick-View Modal -->
+  <div class="modal-backdrop" id="itemDetailModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-card" style="max-width:520px;">
+      <button type="button" class="modal-close" onclick="document.getElementById('itemDetailModal').classList.remove('open')">✕</button>
+      <div id="itemDetailBody"></div>
+    </div>
+  </div>
 
   <!-- Gallery Lightbox Modal -->
   <div class="modal-backdrop" id="lightboxModal" onclick="if(event.target===this)this.classList.remove('open')">
@@ -2988,18 +2997,18 @@
           const inStock = Boolean(item.in_stock);
           return `
             <article class="menu-card" data-category="${escapeHtml(item.category)}">
-              <div class="card-img-wrap">
+              <div class="card-img-wrap" style="cursor:pointer;" onclick="openItemModal(${Number(item.id)})">
                 <img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}" loading="lazy" />
                 <span class="card-tag">${escapeHtml(item.tag || 'Fresh')}</span>
               </div>
               <div class="card-body">
                 <div>
                   <span class="stock-pill ${inStock ? 'in' : 'out'}">
-                    ${inStock ? '● In Stock Today' : '○ Sold Out Today'}
+                    ${inStock ? `● In Stock (${item.stock_count ?? 15} left)` : '○ Sold Out Today'}
                   </span>
                 </div>
                 <div class="card-header">
-                  <h3 class="card-title">${escapeHtml(item.name)}</h3>
+                  <h3 class="card-title" style="cursor:pointer;" onclick="openItemModal(${Number(item.id)})">${escapeHtml(item.name)}</h3>
                   <span class="card-price">₹${Number(item.price)}</span>
                 </div>
                 <p class="card-desc">${escapeHtml(item.description)}</p>
@@ -3279,6 +3288,7 @@
         window._appliedPromo = '';
         document.getElementById('promoInput').value = '';
         document.getElementById('promoMsg').textContent = '';
+        saveRecentOrderCode(order.order_code);
         saveCart();
         loadMenuFromBackend();
         loadLiveDbStats();
@@ -3305,7 +3315,57 @@
 
     function openTrackerModal() {
       trackerModal.classList.add('open');
+      renderRecentOrderChips();
       document.getElementById('trackerQueryInput').focus();
+    }
+
+    function saveRecentOrderCode(code) {
+      if (!code) return;
+      const list = JSON.parse(localStorage.getItem('tdc_recent_orders') || '[]').filter((c) => c !== code);
+      list.unshift(code);
+      localStorage.setItem('tdc_recent_orders', JSON.stringify(list.slice(0, 5)));
+    }
+
+    function renderRecentOrderChips() {
+      const container = document.getElementById('recentOrderChips');
+      if (!container) return;
+      const list = JSON.parse(localStorage.getItem('tdc_recent_orders') || '[]');
+      if (list.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML =
+        `<span style="font-size:0.76rem;color:var(--muted);align-self:center;font-weight:700;">Recent:</span>` +
+        list
+          .map(
+            (c) =>
+              `<button type="button" class="btn btn-outline btn-small" style="padding:4px 10px;font-size:0.75rem;" onclick="openTrackerWithCode('${escapeHtml(c)}')">${escapeHtml(c)}</button>`
+          )
+          .join('');
+    }
+
+    function openItemModal(itemId) {
+      const item = menuCatalog.find((m) => m.id === Number(itemId));
+      if (!item) return;
+      const inStock = Boolean(item.in_stock);
+      document.getElementById('itemDetailBody').innerHTML = `
+        <img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}" style="width:100%;height:220px;object-fit:cover;border-radius:12px;margin-bottom:14px;" />
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="badge">${escapeHtml(item.tag || 'Artisan')}</span>
+          <span class="stock-pill ${inStock ? 'in' : 'out'}" style="margin-bottom:0;">
+            ${inStock ? `● In Stock (${item.stock_count ?? 15} left)` : '○ Sold Out'}
+          </span>
+        </div>
+        <h3 style="font-size:1.4rem;margin:10px 0 4px;">${escapeHtml(item.name)}</h3>
+        <div style="font-size:1.2rem;font-weight:800;color:var(--brand);margin-bottom:10px;">₹${Number(item.price)}</div>
+        <p style="font-size:0.92rem;color:var(--muted);margin-bottom:12px;">${escapeHtml(item.description)}</p>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;">ℹ️ ${escapeHtml(item.unit_info || 'Prepared fresh daily in small batches')}</p>
+        <button type="button" class="btn btn-primary" style="width:100%;" ${inStock ? '' : 'disabled'}
+          onclick="addToCart(${Number(item.id)});document.getElementById('itemDetailModal').classList.remove('open');">
+          ${inStock ? '+ Add to Pre-Order Bag' : 'Currently Sold Out'}
+        </button>
+      `;
+      document.getElementById('itemDetailModal').classList.add('open');
     }
 
     function openTrackerWithCode(code) {

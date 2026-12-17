@@ -7,6 +7,12 @@
   <title>The Daily Crust — Artisan Bakery & Specialty Cafe</title>
   <meta name="description"
     content="Handcrafted wild-yeast sourdough, French viennoiserie, and ethically sourced single-origin coffee. Baked fresh every morning in Pune." />
+  <meta property="og:title" content="The Daily Crust — Artisan Sourdough Bakery & Specialty Cafe" />
+  <meta property="og:description" content="36-hour slow-fermented sourdough, French pastries, and single-origin coffee in Pune. Order online & track live." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥖</text></svg>" />
 
   <style>
     /* -------------------------------------------------------------------------
@@ -1304,6 +1310,139 @@
       flex-wrap: wrap;
     }
 
+    /* Bakery Gallery & Lightbox */
+    .gallery-section {
+      padding: 80px 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      height: 220px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.07);
+    }
+
+    .gallery-caption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 10px 14px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* FAQ Accordion */
+    .faq-section {
+      padding: 80px 0;
+    }
+
+    .faq-list {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .faq-question {
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 18px 20px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .faq-answer {
+      display: none;
+      padding: 0 20px 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .faq-item.open .faq-answer {
+      display: block;
+    }
+
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+    }
+
+    .faq-icon {
+      font-size: 1.2rem;
+      color: var(--brand);
+      transition: transform 0.2s ease;
+    }
+
+    .scroll-top-btn {
+      position: fixed;
+      bottom: 90px;
+      right: 28px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--card-shadow-hover);
+      z-index: 990;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .scroll-top-btn.visible {
+      display: flex;
+    }
+
+    .scroll-top-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      transform: translateY(-3px);
+    }
+
     /* Order Tracker Modal */
     .modal-backdrop {
       position: fixed;
@@ -1702,6 +1841,79 @@
     </section>
 
     <!-- =========================================================================
+         BAKERY GALLERY & CRAFTSMANSHIP SHOWCASE (With Lightbox)
+         ========================================================================= -->
+    <section class="gallery-section" id="gallery">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Inside Our Kitchen</span>
+          <h2>Crafted by Hand, Every Morning</h2>
+          <p>Click any photo to view full-screen.</p>
+        </div>
+        <div class="gallery-grid">
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85', '36-Hour Cold Fermented Country Sourdough')">
+            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Sourdough loaves" loading="lazy" />
+            <div class="gallery-caption">36-Hour Cold Fermented Sourdough</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=85', '27-Layer French Normandy Butter Croissants')">
+            <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80" alt="Butter Croissants" loading="lazy" />
+            <div class="gallery-caption">27-Layer French Butter Croissants</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=85', 'Single-Origin Chikmagalur Espresso Bar')">
+            <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80" alt="Specialty Coffee" loading="lazy" />
+            <div class="gallery-caption">Single-Origin Espresso Bar</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85', 'Cozy Pune Cafe Seating & Workspaces')">
+            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80" alt="Cafe Interior" loading="lazy" />
+            <div class="gallery-caption">Warm Neighbourhood Cafe Seating</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         FREQUENTLY ASKED QUESTIONS (Interactive Accordion)
+         ========================================================================= -->
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Quick Answers</span>
+          <h2>Frequently Asked Questions</h2>
+          <p>Everything you need to know about pre-orders, ingredients, and custom hampers.</p>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-question">
+              <span>How does online pre-ordering & live tracking work?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Add your favourite loaves or coffee to the pre-order bag, submit your details, and you will immediately receive a unique <b>TDC-XXXX</b> tracking code. You can check real-time status (Pending → Confirmed → Baking → Ready) anytime using the <b>Track Order</b> button.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Are your sourdough breads 100% preservative-free?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Yes! Every loaf is naturally leavened with our 7-year-old wild yeast starter using only organic stoneground flour, filtered water, and sea salt — zero commercial yeast or chemical improvers.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Do you accept bulk office catering or custom celebration cakes?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Absolutely! Select <b>Celebration Cake / Custom Order</b> or <b>Office Catering</b> in the form below at least 24 hours in advance, or message us directly on WhatsApp.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
          ABOUT SECTION
          ========================================================================= -->
     <section class="about" id="about">
@@ -1762,6 +1974,79 @@
         </div>
 
         <div class="reviews-pagination" id="reviewsPagination"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         BAKERY GALLERY & CRAFTSMANSHIP SHOWCASE (With Lightbox)
+         ========================================================================= -->
+    <section class="gallery-section" id="gallery">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Inside Our Kitchen</span>
+          <h2>Crafted by Hand, Every Morning</h2>
+          <p>Click any photo to view full-screen.</p>
+        </div>
+        <div class="gallery-grid">
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85', '36-Hour Cold Fermented Country Sourdough')">
+            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Sourdough loaves" loading="lazy" />
+            <div class="gallery-caption">36-Hour Cold Fermented Sourdough</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=85', '27-Layer French Normandy Butter Croissants')">
+            <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80" alt="Butter Croissants" loading="lazy" />
+            <div class="gallery-caption">27-Layer French Butter Croissants</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=85', 'Single-Origin Chikmagalur Espresso Bar')">
+            <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80" alt="Specialty Coffee" loading="lazy" />
+            <div class="gallery-caption">Single-Origin Espresso Bar</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85', 'Cozy Pune Cafe Seating & Workspaces')">
+            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80" alt="Cafe Interior" loading="lazy" />
+            <div class="gallery-caption">Warm Neighbourhood Cafe Seating</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         FREQUENTLY ASKED QUESTIONS (Interactive Accordion)
+         ========================================================================= -->
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Quick Answers</span>
+          <h2>Frequently Asked Questions</h2>
+          <p>Everything you need to know about pre-orders, ingredients, and custom hampers.</p>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-question">
+              <span>How does online pre-ordering & live tracking work?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Add your favourite loaves or coffee to the pre-order bag, submit your details, and you will immediately receive a unique <b>TDC-XXXX</b> tracking code. You can check real-time status (Pending → Confirmed → Baking → Ready) anytime using the <b>Track Order</b> button.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Are your sourdough breads 100% preservative-free?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Yes! Every loaf is naturally leavened with our 7-year-old wild yeast starter using only organic stoneground flour, filtered water, and sea salt — zero commercial yeast or chemical improvers.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Do you accept bulk office catering or custom celebration cakes?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Absolutely! Select <b>Celebration Cake / Custom Order</b> or <b>Office Catering</b> in the form below at least 24 hours in advance, or message us directly on WhatsApp.
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1927,6 +2212,79 @@
     </section>
 
     <!-- =========================================================================
+         BAKERY GALLERY & CRAFTSMANSHIP SHOWCASE (With Lightbox)
+         ========================================================================= -->
+    <section class="gallery-section" id="gallery">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Inside Our Kitchen</span>
+          <h2>Crafted by Hand, Every Morning</h2>
+          <p>Click any photo to view full-screen.</p>
+        </div>
+        <div class="gallery-grid">
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85', '36-Hour Cold Fermented Country Sourdough')">
+            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Sourdough loaves" loading="lazy" />
+            <div class="gallery-caption">36-Hour Cold Fermented Sourdough</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=85', '27-Layer French Normandy Butter Croissants')">
+            <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80" alt="Butter Croissants" loading="lazy" />
+            <div class="gallery-caption">27-Layer French Butter Croissants</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=85', 'Single-Origin Chikmagalur Espresso Bar')">
+            <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80" alt="Specialty Coffee" loading="lazy" />
+            <div class="gallery-caption">Single-Origin Espresso Bar</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85', 'Cozy Pune Cafe Seating & Workspaces')">
+            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80" alt="Cafe Interior" loading="lazy" />
+            <div class="gallery-caption">Warm Neighbourhood Cafe Seating</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         FREQUENTLY ASKED QUESTIONS (Interactive Accordion)
+         ========================================================================= -->
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Quick Answers</span>
+          <h2>Frequently Asked Questions</h2>
+          <p>Everything you need to know about pre-orders, ingredients, and custom hampers.</p>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-question">
+              <span>How does online pre-ordering & live tracking work?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Add your favourite loaves or coffee to the pre-order bag, submit your details, and you will immediately receive a unique <b>TDC-XXXX</b> tracking code. You can check real-time status (Pending → Confirmed → Baking → Ready) anytime using the <b>Track Order</b> button.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Are your sourdough breads 100% preservative-free?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Yes! Every loaf is naturally leavened with our 7-year-old wild yeast starter using only organic stoneground flour, filtered water, and sea salt — zero commercial yeast or chemical improvers.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Do you accept bulk office catering or custom celebration cakes?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Absolutely! Select <b>Celebration Cake / Custom Order</b> or <b>Office Catering</b> in the form below at least 24 hours in advance, or message us directly on WhatsApp.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
          STANDARDS & PROMISES
          ========================================================================= -->
     <section class="promises" id="promises">
@@ -1955,6 +2313,79 @@
         </div>
 
         <div class="reviews-pagination" id="reviewsPagination"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         BAKERY GALLERY & CRAFTSMANSHIP SHOWCASE (With Lightbox)
+         ========================================================================= -->
+    <section class="gallery-section" id="gallery">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Inside Our Kitchen</span>
+          <h2>Crafted by Hand, Every Morning</h2>
+          <p>Click any photo to view full-screen.</p>
+        </div>
+        <div class="gallery-grid">
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85', '36-Hour Cold Fermented Country Sourdough')">
+            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Sourdough loaves" loading="lazy" />
+            <div class="gallery-caption">36-Hour Cold Fermented Sourdough</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=85', '27-Layer French Normandy Butter Croissants')">
+            <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80" alt="Butter Croissants" loading="lazy" />
+            <div class="gallery-caption">27-Layer French Butter Croissants</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=85', 'Single-Origin Chikmagalur Espresso Bar')">
+            <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80" alt="Specialty Coffee" loading="lazy" />
+            <div class="gallery-caption">Single-Origin Espresso Bar</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85', 'Cozy Pune Cafe Seating & Workspaces')">
+            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80" alt="Cafe Interior" loading="lazy" />
+            <div class="gallery-caption">Warm Neighbourhood Cafe Seating</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         FREQUENTLY ASKED QUESTIONS (Interactive Accordion)
+         ========================================================================= -->
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Quick Answers</span>
+          <h2>Frequently Asked Questions</h2>
+          <p>Everything you need to know about pre-orders, ingredients, and custom hampers.</p>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-question">
+              <span>How does online pre-ordering & live tracking work?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Add your favourite loaves or coffee to the pre-order bag, submit your details, and you will immediately receive a unique <b>TDC-XXXX</b> tracking code. You can check real-time status (Pending → Confirmed → Baking → Ready) anytime using the <b>Track Order</b> button.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Are your sourdough breads 100% preservative-free?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Yes! Every loaf is naturally leavened with our 7-year-old wild yeast starter using only organic stoneground flour, filtered water, and sea salt — zero commercial yeast or chemical improvers.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Do you accept bulk office catering or custom celebration cakes?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Absolutely! Select <b>Celebration Cake / Custom Order</b> or <b>Office Catering</b> in the form below at least 24 hours in advance, or message us directly on WhatsApp.
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2072,6 +2503,79 @@
         </div>
 
         <div class="reviews-pagination" id="reviewsPagination"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         BAKERY GALLERY & CRAFTSMANSHIP SHOWCASE (With Lightbox)
+         ========================================================================= -->
+    <section class="gallery-section" id="gallery">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Inside Our Kitchen</span>
+          <h2>Crafted by Hand, Every Morning</h2>
+          <p>Click any photo to view full-screen.</p>
+        </div>
+        <div class="gallery-grid">
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85', '36-Hour Cold Fermented Country Sourdough')">
+            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Sourdough loaves" loading="lazy" />
+            <div class="gallery-caption">36-Hour Cold Fermented Sourdough</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=85', '27-Layer French Normandy Butter Croissants')">
+            <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80" alt="Butter Croissants" loading="lazy" />
+            <div class="gallery-caption">27-Layer French Butter Croissants</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=85', 'Single-Origin Chikmagalur Espresso Bar')">
+            <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80" alt="Specialty Coffee" loading="lazy" />
+            <div class="gallery-caption">Single-Origin Espresso Bar</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85', 'Cozy Pune Cafe Seating & Workspaces')">
+            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80" alt="Cafe Interior" loading="lazy" />
+            <div class="gallery-caption">Warm Neighbourhood Cafe Seating</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         FREQUENTLY ASKED QUESTIONS (Interactive Accordion)
+         ========================================================================= -->
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Quick Answers</span>
+          <h2>Frequently Asked Questions</h2>
+          <p>Everything you need to know about pre-orders, ingredients, and custom hampers.</p>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-question">
+              <span>How does online pre-ordering & live tracking work?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Add your favourite loaves or coffee to the pre-order bag, submit your details, and you will immediately receive a unique <b>TDC-XXXX</b> tracking code. You can check real-time status (Pending → Confirmed → Baking → Ready) anytime using the <b>Track Order</b> button.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Are your sourdough breads 100% preservative-free?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Yes! Every loaf is naturally leavened with our 7-year-old wild yeast starter using only organic stoneground flour, filtered water, and sea salt — zero commercial yeast or chemical improvers.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Do you accept bulk office catering or custom celebration cakes?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Absolutely! Select <b>Celebration Cake / Custom Order</b> or <b>Office Catering</b> in the form below at least 24 hours in advance, or message us directly on WhatsApp.
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2194,6 +2698,79 @@
         <div class="reviews-pagination" id="reviewsPagination"></div>
       </div>
     </section>
+
+    <!-- =========================================================================
+         BAKERY GALLERY & CRAFTSMANSHIP SHOWCASE (With Lightbox)
+         ========================================================================= -->
+    <section class="gallery-section" id="gallery">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Inside Our Kitchen</span>
+          <h2>Crafted by Hand, Every Morning</h2>
+          <p>Click any photo to view full-screen.</p>
+        </div>
+        <div class="gallery-grid">
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=85', '36-Hour Cold Fermented Country Sourdough')">
+            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=80" alt="Sourdough loaves" loading="lazy" />
+            <div class="gallery-caption">36-Hour Cold Fermented Sourdough</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=1200&q=85', '27-Layer French Normandy Butter Croissants')">
+            <img src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80" alt="Butter Croissants" loading="lazy" />
+            <div class="gallery-caption">27-Layer French Butter Croissants</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=85', 'Single-Origin Chikmagalur Espresso Bar')">
+            <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80" alt="Specialty Coffee" loading="lazy" />
+            <div class="gallery-caption">Single-Origin Espresso Bar</div>
+          </div>
+          <div class="gallery-item" onclick="openLightbox('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=85', 'Cozy Pune Cafe Seating & Workspaces')">
+            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80" alt="Cafe Interior" loading="lazy" />
+            <div class="gallery-caption">Warm Neighbourhood Cafe Seating</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         FREQUENTLY ASKED QUESTIONS (Interactive Accordion)
+         ========================================================================= -->
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge">Quick Answers</span>
+          <h2>Frequently Asked Questions</h2>
+          <p>Everything you need to know about pre-orders, ingredients, and custom hampers.</p>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button type="button" class="faq-question">
+              <span>How does online pre-ordering & live tracking work?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Add your favourite loaves or coffee to the pre-order bag, submit your details, and you will immediately receive a unique <b>TDC-XXXX</b> tracking code. You can check real-time status (Pending → Confirmed → Baking → Ready) anytime using the <b>Track Order</b> button.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Are your sourdough breads 100% preservative-free?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Yes! Every loaf is naturally leavened with our 7-year-old wild yeast starter using only organic stoneground flour, filtered water, and sea salt — zero commercial yeast or chemical improvers.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>Do you accept bulk office catering or custom celebration cakes?</span>
+              <span class="faq-icon">+</span>
+            </button>
+            <div class="faq-answer">
+              Absolutely! Select <b>Celebration Cake / Custom Order</b> or <b>Office Catering</b> in the form below at least 24 hours in advance, or message us directly on WhatsApp.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- =========================================================================
@@ -2288,6 +2865,17 @@
   </div>
 
   <div class="toast-banner" id="toastBanner"></div>
+
+  <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top" title="Back to top">↑</button>
+
+  <!-- Gallery Lightbox Modal -->
+  <div class="modal-backdrop" id="lightboxModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-card" style="max-width:720px;padding:16px;">
+      <button type="button" class="modal-close" onclick="document.getElementById('lightboxModal').classList.remove('open')">✕</button>
+      <img id="lightboxImg" src="" alt="" style="width:100%;max-height:70vh;object-fit:cover;border-radius:12px;" />
+      <p id="lightboxCaption" style="margin-top:10px;font-weight:700;text-align:center;font-size:0.95rem;"></p>
+    </div>
+  </div>
 
   <!-- =========================================================================
        JAVASCRIPT CODE (Full-Stack API Integration, Cart, Tracker & Dark Mode)
@@ -2960,6 +3548,29 @@
     loadSettingsFromBackend();
     loadMenuFromBackend();
     loadReviewsFromBackend();
+
+    // Gallery Lightbox
+    function openLightbox(src, caption) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent = caption;
+      document.getElementById('lightboxModal').classList.add('open');
+    }
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-question').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.parentElement.classList.toggle('open');
+      });
+    });
+
+    // Scroll-to-Top & Scroll-Spy
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+    window.addEventListener('scroll', () => {
+      scrollTopBtn.classList.toggle('visible', window.scrollY > 420);
+    });
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   </script>
 </body>
 
